@@ -2,24 +2,23 @@ import { createClient, type RealtimeChannel, type SupabaseClient } from "@supaba
 import { native } from "./config";
 import * as Store from "@api/DataStore";
 
-export function invitations(state: Record<string, unknown[]>, mine: string) {
-    const result = new Map<string,[string,string]>();
-    for (const p of Object.values(state).flat()) {
-        if (!p || typeof p !== "object") continue;
-        const { id, nick, uid } = p as Record<string, unknown>;
-        if (typeof id === "string" && /^[a-f0-9]{32}$/.test(id) && id !== mine &&
-            typeof nick === "string" && /^[\p{L}\p{N} _.-]{1,24}$/u.test(nick))
-            result.set(id, [nick,typeof uid==="string" && /^\d{16,20}$/.test(uid)?uid:""]);
-    }
-    return [...result].map(([id,[name,uid]])=>[id,name,uid]);
-}
+import { Lobby, present } from "./lobby";
 
-export let identity="";
-export function setIdentity(id:string){identity=id;}
+let lobby:Lobby|undefined;
+let viewing="";
+export function checkViewer(){
+    if(viewing&&!present(viewing,session.room)){
+        viewing="";
+        void native.closeViewers();
+    }
+}
+export function requestWatch(to:string){
+    void lobby?.watch(to).catch(()=>update("Erro ao solicitar acesso."));
+}
 let pending = Promise.resolve();
 let client: SupabaseClient | undefined;
 let channel: RealtimeChannel | undefined;
-let nick = "", desired = "", version = 0;
+let desired = "", version = 0;
 const listeners = new Set<() => void>();
 export const session = {
     capture:false, opening:false, device: "", room: "", status: "Desconectado", active: false, online: false, busy: false, live: false,
@@ -38,7 +37,8 @@ export function leave(status = "Desconectado") {
     const old = client, previous = channel;
     version++;
     channel = undefined;
-    desired = nick = "";
+    desired = "";
+    lobby?.dispose();lobby=undefined;
     Object.assign(session, { active: false, online: false, busy: false, live: false, streams: [] });
     update(status);
     if (old && previous) pending = pending.then(async () => { await old.removeChannel(previous); }).catch(() => {});
@@ -46,7 +46,7 @@ export function leave(status = "Desconectado") {
 
 function sync(c: RealtimeChannel) {
     if (channel !== c || !session.online) return;
-    session.streams = invitations(c.presenceState(), desired);
+    session.streams = lobby?.sync(Object.values(c.presenceState()).flat()) ?? [];
     update();
 }
 export async function announce(id: string) {
@@ -57,12 +57,16 @@ export async function announce(id: string) {
     session.busy = true;
     update("Sincronizando…");
     try {
-        if (await c.track({ nick, id, ...(id && identity ? {uid:identity} : {}) }) !== "ok") throw Error();
+        const active=lobby;
+        if(!active)throw Error();
+        await active.publish(id);
+        if(channel!==c)return;
+        if(await c.track(active.state())!=="ok")throw Error();
         if (version !== n) return;
         session.busy = false;
         session.live = !!id;
         sync(c);
-        update(id ? "Convite anunciado" : "Na sala • sem anúncio");
+        update(id ? "Ao vivo • aprovação pela chamada" : "Na sala • sem anúncio");
     } catch {
         if (version === n) leave("Falha ao sincronizar. Entre novamente.");
     }
@@ -76,7 +80,7 @@ async function connect(room: string) {
     try {
         const config = await native.settings();
         if (n !== version) return;
-        if (!config) return leave("Confira sala.json na pasta dist e reinicie o Discord.");
+        if (!config) return leave("Configuração global indisponível.");
         const {url,key,code}=config;
         session.room=room;
         const db = client ??= createClient(url,key,{
@@ -95,15 +99,26 @@ async function connect(room: string) {
         const user=auth.data.session?.user;
         if(!user || auth.error) return leave("Confira a chave e a autenticação anônima no Supabase.");
         session.device=user.id;
-        nick="PC-"+user.id.slice(0,8);
         const {data,error}=await db.rpc("vdo_enter",{p_code:code,p_voice:room});
         if(n!==version) return;
         if(error) return leave("Confira Configurar.sql e a rede.");
         if(typeof data!=="string" || !data.startsWith("vdo4:") || !data.endsWith(":"+room))
-            return leave("Código recusado. Confira sala.json e reinicie.");
+            return leave("Código global recusado.");
         await db.realtime.setAuth();
         if(n!==version) return;
         const c = channel = db.channel(data, { config: { private: true } });
+        let queue=Promise.resolve();
+        const send=()=>{
+            queue=queue.then(async()=>{
+                if(channel!==c||!lobby||!session.online)return;
+                if(await c.track(lobby.state())!=="ok") throw Error();
+            }).catch(()=>{if(channel===c)leave("Falha na solicitação. Reconecte à sala.");});
+        };
+        lobby=new Lobby(room,send,(id,uid)=>{
+            if(channel!==c)return;
+            viewing=uid;
+            void native.video("https://vdo.ninja/?view="+id).catch(()=>update("Erro ao abrir o vídeo."));
+        },update);
         c.on("presence", { event: "sync" }, () => sync(c)).subscribe(status => {
             if (channel !== c) return;
             if (status !== "SUBSCRIBED") return leave("Conexão encerrada. Verifique a rede e entre novamente.");
@@ -115,7 +130,7 @@ async function connect(room: string) {
     }
 }
 export function shutdown(){
-    target = "";
+    viewing="";target = "";
     session.room = "";
     leave();
     if(client) {
@@ -135,7 +150,7 @@ export function follow(voice: string, retry=false) {
     target=next;
     const turn=++revision;
     session.room=next;
-    if(changed){session.capture=session.opening=false;void native.closeAll();}
+    if(changed){viewing="";session.capture=session.opening=false;void native.closeAll();}
     leave(next ? "Conectando ao canal…" : "Entre em um canal de voz.");
     if(next) pending=pending.then(async()=>{
         if(turn===revision && target===next) await connect(next);

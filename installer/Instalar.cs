@@ -19,7 +19,7 @@ public static class Setup {
  static string settings {get{return Path.Combine(root,"settings","settings.json");}}
  static string config {get{return Path.Combine(dist,"sala.json");}}
  static string supplied {get{return Path.Combine(here,"sala.json");}}
- static string title="AltLive 0.0.1";
+ static string title="AltLive 0.0.2";
  static JavaScriptSerializer json=new JavaScriptSerializer(){MaxJsonLength=16000000};
  static void Check(bool ok,string reason){if(!ok)throw new Exception(reason);}
  static void NoLink(string path){if(File.Exists(path)||Directory.Exists(path))Check((File.GetAttributes(path)&FileAttributes.ReparsePoint)==0,"Pasta ou arquivo redirecionado. Operação cancelada.");}
@@ -95,7 +95,7 @@ public static class Setup {
       Directory.Move(next,dist);moved=true;
       File.Replace(temp,settings,old);configured=true;
       if(undo) File.Move(marker,Path.Combine(backup,"restaurado"));
-      else File.WriteAllText(marker,"0.0.1");
+      else File.WriteAllText(marker,"0.0.2");
    }catch{
       if(configured)File.Replace(old,settings,null);
       if(moved)Directory.Move(dist,next);
@@ -137,7 +137,7 @@ public static class Setup {
           input=box.FileName;
        }
     }
-    if(!Yes(undo?"Restaurar a compilação anterior do Vencord e suas opções de plugin?":"Instalar AltLive 0.0.1?\n\nO instalador salvará um backup e substituirá a compilação do Vencord. Outros plugins personalizados podem ficar indisponíveis. O áudio usa um auxiliar local opcional. Modificações do cliente são proibidas pelo Discord.\n\n"+(input==config?"Será mantido o grupo já configurado neste PC.":"Será usada a configuração de grupo fornecida.")))return 0;
+    if(!Yes(undo?"Restaurar a compilação anterior do Vencord e suas opções de plugin?":"Instalar AltLive 0.0.2?\n\nO instalador salvará um backup e substituirá a compilação do Vencord. Outros plugins personalizados podem ficar indisponíveis. O áudio usa um auxiliar local opcional. Modificações do cliente são proibidas pelo Discord.\n\n"+(input==config?"Será mantido o grupo já configurado neste PC.":"Será usada a configuração de grupo fornecida.")))return 0;
     Change(undo,input);
     MessageBox.Show(undo?"Versão anterior restaurada. Abra o Discord.":"Instalado e ativado. Abra o Discord e clique em AltLive acima do perfil ou no monitor na barra de mensagens.",title);return 0;
  }catch(Exception e){MessageBox.Show(e.Message,title,MessageBoxButtons.OK,MessageBoxIcon.Warning);return 1;}

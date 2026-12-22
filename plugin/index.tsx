@@ -4,14 +4,16 @@ import { openModal } from "@utils/modal";
 import definePlugin from "@utils/types";
 import { ChannelStore, SelectedChannelStore, Modal, React, useState, useEffect, UserStore, VoiceStateStore } from "@webpack/common";
 import { createLinks } from "./links";
-import { follow, announce, session as s, shutdown, update, setIdentity } from "./session";
+import { follow, announce, session as s, shutdown, update, requestWatch, checkViewer } from "./session";
 import { native } from "./config";
 
 let captureError="";
 let links=createLinks(), last="", shareRoom="", epoch=0, running=false;
 let timer: ReturnType<typeof setInterval>, unsub:()=>void;
-const watch=(id:string)=>{if(s.streams.some(a=>a[0]===id)||links.watch.endsWith("="+id))
-    void native.video("https://vdo.ninja/?view="+id).catch(()=>update("Não foi possível abrir o vídeo."));};
+const watch=(id:string)=>{
+    if(links.watch.endsWith("="+id))void native.video(links.watch).catch(()=>update("Não foi possível abrir o vídeo."));
+    else if(s.streams.some(a=>a[0]===id))requestWatch(id);
+};
 function person(uid:string,fallback:string){
     const user=uid && VoiceStateStore.getVoiceStateForUser(uid)?.channelId===s.room ? UserStore.getUser(uid) : undefined;
     return {name:user?.globalName||user?.username||fallback,avatar:user?.getAvatarURL(undefined,64,false)};
@@ -47,7 +49,6 @@ async function poll(){
         }
         const publish=!!shareRoom && shareRoom===s.room && state.active;
         if(s.online && !s.busy && s.live!==publish){
-            setIdentity(UserStore.getCurrentUser()?.id||"");
             await announce(publish?links.watch.split("=")[1]:"");
         }
     } catch {
@@ -138,7 +139,7 @@ function Panel({close}:{close:()=>void}){
     if(selecting===s.room&&!s.opening)return <div key="picker" style={panelStyle}><Picker cancel={()=>setSelecting(null)}/></div>;
     const name=s.room?ChannelStore.getChannel(s.room)?.name||"Canal de voz":"Compartilhar tela";
     return <div style={panelStyle}>
-        <div style={{...row,justifyContent:"space-between"}}><b>{name}</b><small style={small}>0.0.1</small></div>
+        <div style={{...row,justifyContent:"space-between"}}><b>{name}</b><small style={small}>0.0.2</small></div>
         <div role="status" style={{color:s.capture?"#76e8bc":"#bfc6ff",fontSize:14}}>{s.capture?(s.live?"● Ao vivo no canal":"● Captura ativa · sem anúncio"):s.opening?"Iniciando captura…":s.room?s.status:"Entre em uma chamada para anunciar."}</div>
         {s.room&&!s.active&&<button style={btn} onClick={()=>follow(s.room,true)}>Reconectar à sala</button>}
         {s.online&&<><b>Ao vivo · {s.streams.length}</b>
@@ -154,7 +155,7 @@ function Panel({close}:{close:()=>void}){
         {s.capture&&s.online&&<button style={btn} onClick={()=>{shareRoom=shareRoom?"":s.room;update();}}>{shareRoom?"Ocultar da sala":"Anunciar na sala"}</button>}
         <div style={{...row,flexWrap:"wrap"}}><button style={btn} onClick={()=>copyWithToast(links.watch)}>Copiar convite</button>
         <button style={btn} onClick={()=>watch(links.watch.split("=")[1])}>Testar como espectador</button></div>
-        <small style={small}>Qualquer pessoa com o link pode assistir. Trocar de canal fecha o vídeo. Fechar este painel mantém a captura.</small>
+        <small style={small}>Aprovação por presença, sem identidade verificada. Quem tiver o link pode assistir. Trocar de canal fecha o vídeo. Fechar este painel mantém a captura.</small>
         <button style={btn} onClick={close}>Fechar painel</button>
     </div>;
 }
@@ -246,7 +247,7 @@ function decorate(){
 }
 export default definePlugin({
     name:"AltLive",
-    description:"0.0.1 • Transmissões de tela por canal, com prévias e avisos ao vivo.",
+    description:"0.0.2 • Transmissões de tela por canal, com prévias e avisos ao vivo.",
     authors:[{name:"AltLive Prototype",id:0n}],
     chatBarButton:{icon:Icon,render},
     start(){
@@ -254,7 +255,7 @@ export default definePlugin({
         SelectedChannelStore.addChangeListener(watchVoice);
         unsub=s.subscribe(()=>{notify();decorate();});
         watchVoice();decorate();
-        timer=setInterval(()=>{void poll();decorate();},800);
+        timer=setInterval(()=>{void poll();checkViewer();decorate();},800);
     },
     stop(){
         clearInterval(timer);epoch++;unsub?.();running=false;

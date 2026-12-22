@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from "child_process";
 
+import { globalSettings } from "./globalSettings";
 import { CspPolicies } from "@main/csp";
 import { BrowserWindow, desktopCapturer, IpcMainInvokeEvent } from "electron";
 import { appendFileSync, readFileSync } from "fs";
@@ -8,7 +9,7 @@ import { randomUUID } from "crypto";
 
 let config: {url:string; key:string; code:string;} | undefined;
 try {
-    const {url,key,code} = JSON.parse(readFileSync(join(__dirname,"sala.json"),"utf8").replace(/^\uFEFF/,""));
+    const {url,key,code} = globalSettings ?? JSON.parse(readFileSync(join(__dirname,"sala.json"),"utf8").replace(/^\uFEFF/,""));
     if (/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url) && /^sb_publishable_[\w-]{16,}$/.test(key) && /^[a-f0-9]{32}$/.test(code)) {
         config = {url,key,code};
         CspPolicies[url] = ["connect-src"];
@@ -30,6 +31,9 @@ export function stopPublisher(_e:IpcMainInvokeEvent){
     if(senderWindow && !senderWindow.isDestroyed()) senderWindow.destroy();
 }
 const windows = new Set<BrowserWindow>();
+export function closeViewers(_e:IpcMainInvokeEvent){
+    for(const w of windows)if(w!==senderWindow&&!w.isDestroyed())w.destroy();
+}
 export function closeAll(_e:IpcMainInvokeEvent) {
     for (const w of windows) if (!w.isDestroyed()) w.destroy();
 }

@@ -10,7 +10,7 @@ const fake={
  "@utils/types":{default:p=>p,__esModule:true},
  "@webpack/common":{UserStore:{getCurrentUser:()=>({id:"111111111111111111"}),getUser:()=>({globalName:"Ana",getAvatarURL:()=>"avatar.png"})},VoiceStateStore:{getVoiceStateForUser:()=>({channelId:room})},SelectedChannelStore:{getVoiceChannelId:()=>room,addChangeListener(){},removeChangeListener(){}}},
  "./links":{createLinks:()=>({watch:"https://vdo.ninja/?view="+"a".repeat(32)})},
- "./session":{session:s,follow(){},setIdentity(){},update(){cb()},shutdown(){},announce:async key=>{tracked=key;s.live=!!key;cb()}},
+ "./session":{session:s,follow(){},checkViewer(){},requestWatch(id){playing="https://vdo.ninja/?view="+id},update(){cb()},shutdown(){},announce:async key=>{tracked=key;s.live=!!key;cb()}},
  "./config":{native:{video:async u=>{playing=u},captureState:async()=>({open:active,active})}}
 };
 const mod={exports:{}};

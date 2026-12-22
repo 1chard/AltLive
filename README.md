@@ -1,4 +1,4 @@
-# AltLive 0.0.1
+# AltLive 0.0.2
 
 Plugin de compartilhamento de tela para Vencord no Discord Desktop para Windows. A transmissão usa VDO.Ninja e a descoberta de sessões por canal de voz usa Supabase Realtime.
 
@@ -29,3 +29,11 @@ Mantenha sala.json fora do Git. Esse arquivo contém o código privado do grupo.
 ## Licença
 
 GPL-3.0-or-later. Consulte LICENSE.
+
+## Sala global e compatibilidade
+
+Na versão 0.0.2, a compilação local pode fornecer url, key pública e code em globalSettings.ts na cópia de compilação. A versão do Git mantém esse valor indefinido e aceita sala.json como alternativa. O instalador C# legado ainda usa sala.json. Quem recebe uma compilação configurada pode extrair o código. Não publique o pacote com dados de um grupo privado.
+
+Todos os participantes devem usar o novo protocolo. O servidor mantém o tópico por grupo e canal. O anúncio contém uma chave pública temporária. Ao clicar em Assistir, o espectador solicita acesso com outra chave. O transmissor verifica os IDs na chamada local e responde com o convite cifrado usando Web Crypto (ECDH P-256 e AES-GCM). O pedido expira no cliente em 15 segundos.
+
+Os IDs são declarados pelos clientes. Não há autenticação Discord. Uma pessoa pode alegar ser um participante presente. O convite já recebido pode ser compartilhado e continua válido enquanto o vídeo estiver ativo. Encerre a transmissão para invalidar o acesso ao vídeo. Evite usar o mesmo grupo com clientes antigos, que expõem o link na presença.
