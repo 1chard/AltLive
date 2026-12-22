@@ -3,19 +3,13 @@ import { spawn, type ChildProcess } from "child_process";
 import { globalSettings } from "./globalSettings";
 import { CspPolicies } from "@main/csp";
 import { BrowserWindow, desktopCapturer, IpcMainInvokeEvent } from "electron";
-import { appendFileSync, readFileSync } from "fs";
+import { appendFileSync } from "fs";
 import { join } from "path";
 import { randomUUID } from "crypto";
 
-let config: {url:string; key:string; code:string;} | undefined;
-try {
-    const {url,key,code} = globalSettings ?? JSON.parse(readFileSync(join(__dirname,"sala.json"),"utf8").replace(/^\uFEFF/,""));
-    if (/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url) && /^sb_publishable_[\w-]{16,}$/.test(key) && /^[a-f0-9]{32}$/.test(code)) {
-        config = {url,key,code};
-        CspPolicies[url] = ["connect-src"];
-        CspPolicies[url.replace("https:", "wss:")] = ["connect-src"];
-    }
-} catch {}
+const config=globalSettings;
+CspPolicies[config.url]=["connect-src"];
+CspPolicies[config.url.replace("https:", "wss:")]=["connect-src"];
 export function settings(_e:IpcMainInvokeEvent) { return config; }
 
 let senderWindow:BrowserWindow|undefined;

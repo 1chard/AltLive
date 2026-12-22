@@ -29,6 +29,8 @@ export class Lobby {
     private timer?:ReturnType<typeof setTimeout>;
     private epoch=0;
     private busy=false;
+    private nextWatch=0;
+    private grants:{uid:string;time:number}[]=[];
     constructor(private room:string,private send:()=>void,private play:(id:string,uid:string)=>void,private status:(msg:string)=>void){}
     dispose(){
         this.epoch++;clearTimeout(this.timer);this.host=this.request=undefined;
@@ -52,6 +54,8 @@ export class Lobby {
     async watch(to:string){
         const n=this.epoch,peer=this.peers.find(p=>p.live===to);
         if(!peer||!this.allowed(peer.uid))return this.status("Participante fora da chamada.");
+        if(Date.now()<this.nextWatch)return this.status("Aguarde 3 segundos antes de tentar novamente.");
+        this.nextWatch=Date.now()+3000;
         const keys=await pair();
         if(n!==this.epoch||!this.allowed(peer.uid))return;
         this.request={...keys,to,uid:peer.uid};
@@ -62,7 +66,7 @@ export class Lobby {
         this.status("Pedindo acesso ao transmissor…");this.send();
     }
     sync(raw:unknown[]){
-        this.peers=raw.filter((p):p is Peer=>!!p&&typeof p==="object"&&typeof (p as Peer).uid==="string"&&this.allowed((p as Peer).uid));
+        this.peers=raw.slice(0,200).filter((p):p is Peer=>!!p&&typeof p==="object"&&typeof (p as Peer).uid==="string"&&this.allowed((p as Peer).uid));
         const active=new Set(this.peers.filter(p=>p.ask?.to===this.host?.pub).map(p=>p.ask?.key));
         for(const k of this.answers.keys())if(!active.has(k))this.answers.delete(k);
         for(const p of this.peers){
@@ -75,6 +79,10 @@ export class Lobby {
     }
     private async grant(host:Keys,uid:string,key:string){
         if(this.working.has(key)||this.answers.has(key))return;
+        const time=Date.now();
+        this.grants=this.grants.filter(g=>time-g.time<60000);
+        if(this.grants.length>=30||this.grants.filter(g=>g.uid===uid).length>=5)return;
+        this.grants.push({uid,time});
         this.working.add(key);
         try{
             const aes=await shared(host.secret,key);

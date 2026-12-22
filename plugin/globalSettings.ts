@@ -1,2 +1,4 @@
-// Filled only in the local build directory. Never commit a group code.
-export const globalSettings: {url:string;key:string;code:string}|undefined=undefined;
+export const globalSettings = {
+  "url": "https://thwjfcweztxoyfygaern.supabase.co",
+  "key": "sb_publishable_HyTTIOgeMDfVKPHeoFIedQ_t3K0HvKs"
+};

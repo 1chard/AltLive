@@ -15,6 +15,7 @@ export function checkViewer(){
 export function requestWatch(to:string){
     void lobby?.watch(to).catch(()=>update("Erro ao solicitar acesso."));
 }
+let stopRenewal=()=>{};
 let pending = Promise.resolve();
 let client: SupabaseClient | undefined;
 let channel: RealtimeChannel | undefined;
@@ -36,6 +37,7 @@ export function update(status?: string) {
 export function leave(status = "Desconectado") {
     const old = client, previous = channel;
     version++;
+    stopRenewal();
     channel = undefined;
     desired = "";
     lobby?.dispose();lobby=undefined;
@@ -81,7 +83,7 @@ async function connect(room: string) {
         const config = await native.settings();
         if (n !== version) return;
         if (!config) return leave("Configuração global indisponível.");
-        const {url,key,code}=config;
+        const {url,key}=config;
         session.room=room;
         const db = client ??= createClient(url,key,{
             auth:{persistSession:true,detectSessionInUrl:false,storageKey:"VdoNinja03-"+new URL(url).hostname,
@@ -99,14 +101,21 @@ async function connect(room: string) {
         const user=auth.data.session?.user;
         if(!user || auth.error) return leave("Confira a chave e a autenticação anônima no Supabase.");
         session.device=user.id;
-        const {data,error}=await db.rpc("vdo_enter",{p_code:code,p_voice:room});
+        const {data,error}=await db.rpc("alt_enter",{p_voice:room});
         if(n!==version) return;
         if(error) return leave("Confira Configurar.sql e a rede.");
-        if(typeof data!=="string" || !data.startsWith("vdo4:") || !data.endsWith(":"+room))
-            return leave("Código global recusado.");
+        if(data!=="alt3:"+room) return leave("Limite de entradas. Aguarde um minuto e reconecte.");
         await db.realtime.setAuth();
         if(n!==version) return;
         const c = channel = db.channel(data, { config: { private: true } });
+        const renew=setInterval(async()=>{
+            if(channel!==c)return;
+            try{
+                const r=await db.rpc("alt_enter",{p_voice:room});
+                if(channel===c&&(r.error||r.data!==data))leave("Reconecte à sala.");
+            }catch{if(channel===c)leave("Falha na renovação da sala.");}
+        },45*60*1000);
+        stopRenewal=()=>clearInterval(renew);
         let queue=Promise.resolve();
         const send=()=>{
             queue=queue.then(async()=>{

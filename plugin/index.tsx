@@ -139,7 +139,7 @@ function Panel({close}:{close:()=>void}){
     if(selecting===s.room&&!s.opening)return <div key="picker" style={panelStyle}><Picker cancel={()=>setSelecting(null)}/></div>;
     const name=s.room?ChannelStore.getChannel(s.room)?.name||"Canal de voz":"Compartilhar tela";
     return <div style={panelStyle}>
-        <div style={{...row,justifyContent:"space-between"}}><b>{name}</b><small style={small}>0.0.2</small></div>
+        <div style={{...row,justifyContent:"space-between"}}><b>{name}</b><small style={small}>0.0.3</small></div>
         <div role="status" style={{color:s.capture?"#76e8bc":"#bfc6ff",fontSize:14}}>{s.capture?(s.live?"● Ao vivo no canal":"● Captura ativa · sem anúncio"):s.opening?"Iniciando captura…":s.room?s.status:"Entre em uma chamada para anunciar."}</div>
         {s.room&&!s.active&&<button style={btn} onClick={()=>follow(s.room,true)}>Reconectar à sala</button>}
         {s.online&&<><b>Ao vivo · {s.streams.length}</b>
@@ -247,7 +247,7 @@ function decorate(){
 }
 export default definePlugin({
     name:"AltLive",
-    description:"0.0.2 • Transmissões de tela por canal, com prévias e avisos ao vivo.",
+    description:"0.0.3 • Transmissões de tela por canal, com prévias e avisos ao vivo.",
     authors:[{name:"AltLive Prototype",id:0n}],
     chatBarButton:{icon:Icon,render},
     start(){
