@@ -11,6 +11,25 @@ Baixe o ZIP Windows x64 em [Releases](https://github.com/1chard/AltLive/releases
 3. Guarde a pasta dist atual como backup em local privado. Copie a dist extraída para o lugar dela. A troca substitui a compilação inteira.
 4. Abra o Discord, habilite AltLive nas configurações do Vencord e entre em uma chamada. Selecione a fonte e confira o indicador de áudio. Para desfazer a troca, feche o Discord e restaure o backup.
 
+### Instalador automático (Windows)
+
+Em `installer/` há um instalador que baixa automaticamente a última release do GitHub, valida o `SHA256SUMS.txt`, faz backup da pasta `dist` atual, ativa o plugin e permite restaurar a versão anterior:
+
+- **Direto pelo PowerShell (`irm`):**
+
+      irm https://raw.githubusercontent.com/1chard/AltLive/main/installer/AltLive-Installer.ps1 | iex
+
+  Com parâmetros:
+
+      & ([scriptblock]::Create((irm https://raw.githubusercontent.com/1chard/AltLive/main/installer/AltLive-Installer.ps1))) -Mode Install -Yes
+
+- **Automático:** execute `installer\AltLive-Installer.bat` (baixa e executa o `.ps1` mais recente da branch `main`).
+- **PowerShell:** execute `.\installer\AltLive-Installer.ps1` para abrir o menu interativo, ou use parâmetros:
+  - `-Mode Install` / `-Mode Update` / `-Mode CheckUpdate` / `-Mode Restore` / `-Mode Status`
+  - `-VencordDir "C:\caminho\Vencord"` para apontar outra pasta do Vencord
+  - `-ZipPath ".\AltLive-v0.0.4-Windows-x64.zip"` para instalar de um ZIP local
+  - `-Yes` para confirmar automaticamente
+
 ## Publicação automática
 
 O [GitHub Actions](https://github.com/1chard/AltLive/actions/workflows/release.yml) executa a auditoria npm do AltLive, testes, verificação TypeScript e compilação em Windows. O build usa o lockfile do Vencord no commit abaixo. Para reproduzir localmente, use Node 26, pnpm 12.15.0, PowerShell 7, MSVC x64 e Windows SDK. Execute npm ci e npm test, coloque um checkout limpo do commit em Vencord/ e execute `./scripts/build.ps1`.
@@ -23,6 +42,7 @@ Pull requests, main e execuções manuais produzem apenas artefatos de teste. Pa
 - **audio/window.cpp** contém o auxiliar de captura de áudio para Windows x64.
 - **audio/vdo-audio.js** contém o script de preload da captura.
 - **supabase/Configurar.sql** prepara um projeto Supabase dedicado. A migração desativa as políticas e a função de entrada antigas. Habilite autenticação anônima.
+- **installer/AltLive-Installer.ps1** e **installer/AltLive-Installer.bat** baixam a última release oficial do GitHub, validam o SHA-256, fazem backup e instalam ou restauram o AltLive no Vencord local.
 - **installer/Instalar.cs** contém o fonte do instalador original para revisão. Ele depende de um recurso de compilação chamado payload, ausente neste repositório.
 - **tests/** contém simulações de presença e interface, além do teste SQL em PGlite.
 
