@@ -16,7 +16,7 @@ public static class Setup {
  static string local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
  static string dist {get{return Path.Combine(root,"dist");}}
  static string settings {get{return Path.Combine(root,"settings","settings.json");}}
- static string title="AltLive 0.0.3";
+ static string title="AltLive 0.0.4";
  static JavaScriptSerializer json=new JavaScriptSerializer(){MaxJsonLength=16000000};
  static void Check(bool ok,string reason){if(!ok)throw new Exception(reason);}
  static void NoLink(string path){if(File.Exists(path)||Directory.Exists(path))Check((File.GetAttributes(path)&FileAttributes.ReparsePoint)==0,"Pasta ou arquivo redirecionado. Operação cancelada.");}
@@ -83,7 +83,7 @@ public static class Setup {
       Directory.Move(next,dist);moved=true;
       File.Replace(temp,settings,old);configured=true;
       if(undo) File.Move(marker,Path.Combine(backup,"restaurado"));
-      else File.WriteAllText(marker,"0.0.3");
+      else File.WriteAllText(marker,"0.0.4");
    }catch{
       if(configured)File.Replace(old,settings,null);
       if(moved)Directory.Move(dist,next);
@@ -99,7 +99,7 @@ public static class Setup {
     Check(op=="install"||op=="restore","Operação inválida.");
     Closed();Verify();
     bool undo=op=="restore";
-    if(!Yes(undo?"Restaurar a versão anterior do Vencord?":"Instalar AltLive 0.0.3? A compilação do Vencord será substituída após o backup. Outros plugins personalizados podem ficar indisponíveis. O áudio usa um auxiliar local opcional. Modificações do cliente são proibidas pelo Discord."))return 0;
+    if(!Yes(undo?"Restaurar a versão anterior do Vencord?":"Instalar AltLive 0.0.4? A compilação do Vencord será substituída após o backup. Outros plugins personalizados podem ficar indisponíveis. O áudio usa um auxiliar local opcional. Modificações do cliente são proibidas pelo Discord."))return 0;
     Change(undo);
     MessageBox.Show(undo?"Versão anterior restaurada. Abra o Discord.":"Instalado e ativado. Abra o Discord e clique em AltLive acima do perfil ou no monitor na barra de mensagens.",title);return 0;
  }catch(Exception e){MessageBox.Show(e.Message,title,MessageBoxButtons.OK,MessageBoxIcon.Warning);return 1;}

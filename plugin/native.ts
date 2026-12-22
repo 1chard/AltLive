@@ -14,12 +14,13 @@ export function settings(_e:IpcMainInvokeEvent) { return config; }
 
 let senderWindow:BrowserWindow|undefined;
 let capturing=false;
+let audioStatus="";
 let failure="";
 export function showPublisher(_e:IpcMainInvokeEvent){
     if(senderWindow && !senderWindow.isDestroyed()){senderWindow.show();senderWindow.focus();}
 }
 export function captureState(_e:IpcMainInvokeEvent) {
-    return {open:!!senderWindow,active:capturing,failure};
+    return {open:!!senderWindow,active:capturing,failure,audioStatus};
 }
 export function stopPublisher(_e:IpcMainInvokeEvent){
     if(senderWindow && !senderWindow.isDestroyed()) senderWindow.destroy();
@@ -72,10 +73,11 @@ export async function video(_e:IpcMainInvokeEvent, address:string, selection?:{i
     w.on("close",e=>{e.preventDefault();finish();});
 
     if(publisher){
+        audioStatus="";
         failure="";
         senderWindow=w;
         capturing=false;
-        w.once("closed",()=>{if(senderWindow===w){capturing=false;senderWindow=undefined;}});
+        w.once("closed",()=>{if(senderWindow===w){audioStatus="";capturing=false;senderWindow=undefined;}});
         wc.on("render-process-gone",()=>finish("Transmissor interrompido. Selecione a janela novamente."));
         wc.on("did-start-navigation",(_evt,_url,same,main)=>{if(main&&!same&&used)finish();});
     }
@@ -83,7 +85,7 @@ export async function video(_e:IpcMainInvokeEvent, address:string, selection?:{i
     let attached=false;
     const stopAudio=()=>{
         const child=audio; audio=undefined;
-        if(child)child.kill();
+        if(child){audioStatus="";child.kill();}
     };
     w.once("closed",stopAudio);
     wc.on("render-process-gone",stopAudio);
@@ -92,10 +94,11 @@ export async function video(_e:IpcMainInvokeEvent, address:string, selection?:{i
         if(!closing && channel==="vdo-capturing" && senderWindow===w && granted && wc.getURL().startsWith("https://vdo.ninja/")){capturing=true;trace("capture active");}});
     function startAudio(id:string) {
         const child=spawn(join(__dirname,"VdoWindowAudio.exe"),[id,String(process.pid)],{stdio:["ignore","pipe","ignore"],windowsHide:true});
-        audio=child;
+        audio=child;audioStatus="Conectando áudio";
         const fail=(code:number|null)=>{
             if(child!==audio)return;
             audio=undefined;
+            audioStatus="Áudio indisponível";
             trace("audio stopped "+code);
             if(!w.isDestroyed())w.setTitle(code===2?"AltLive • Áudio do Discord bloqueado • só vídeo":"AltLive • Áudio indisponível • só vídeo");
         };
@@ -110,6 +113,7 @@ export async function video(_e:IpcMainInvokeEvent, address:string, selection?:{i
             if(!end)return;
             if(!sent){sent=true;trace("pcm started");}
             if(!attached)return;
+            audioStatus=id==="screen"?"Áudio do sistema":"Áudio do aplicativo";
             wc.send("vdo-pcm",new Uint8Array(bytes.subarray(0,end)));
         });
     }

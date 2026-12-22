@@ -52,6 +52,8 @@ bool allowed(DWORD pid,DWORD host){
 #define CHECK(x) if(FAILED(x))return __LINE__
 int wmain(int argc,wchar_t** argv){
     if(argc!=3)return 1;
+    HANDLE out=GetStdHandle(STD_OUTPUT_HANDLE);
+    if(GetFileType(out)!=FILE_TYPE_PIPE)return 5;
     auto hwnd=(HWND)(uintptr_t)(DWORD)wcstoull(argv[1],nullptr,10);
     DWORD host=wcstoul(argv[2],nullptr,10), pid=0;
     const bool systemAudio=wcscmp(argv[1],L"screen")==0;
@@ -76,8 +78,6 @@ int wmain(int argc,wchar_t** argv){
     ComPtr<IAudioCaptureClient> capture;
     CHECK(client->GetService(IID_PPV_ARGS(&capture)));
     CHECK(client->Start());
-    HANDLE out=GetStdHandle(STD_OUTPUT_HANDLE);
-    if(GetFileType(out)!=FILE_TYPE_PIPE)return 5;
     for(;;){
         auto result=WaitForMultipleObjects(3,waits,FALSE,250);
         DWORD owner=0;

@@ -1,6 +1,21 @@
-# AltLive 0.0.3
+# AltLive 0.0.4
 
 Plugin de compartilhamento de tela para Vencord no Discord Desktop para Windows. A transmissão usa VDO.Ninja e a descoberta de sessões por canal de voz usa Supabase Realtime.
+
+## Instalação e segurança
+
+Baixe o ZIP Windows x64 em [Releases](https://github.com/1chard/AltLive/releases/latest). Consulte a [política de segurança](SECURITY.md) para verificar a procedência e conhecer os alertas anteriores. No PowerShell, compare o resultado de `Get-FileHash .\AltLive-v0.0.4-Windows-x64.zip` com SHA256SUMS.txt. Pare se houver divergência ou alerta do antivírus.
+
+1. Use Discord Stable com o Vencord padrão no Windows 11 x64. Encerre o Discord pela bandeja.
+2. Extraia o ZIP e abra `%APPDATA%\Vencord`. Se não encontrar `dist\patcher.js`, confira a instalação antes de continuar.
+3. Guarde a pasta dist atual como backup em local privado. Copie a dist extraída para o lugar dela. A troca substitui a compilação inteira.
+4. Abra o Discord, habilite AltLive nas configurações do Vencord e entre em uma chamada. Selecione a fonte e confira o indicador de áudio. Para desfazer a troca, feche o Discord e restaure o backup.
+
+## Publicação automática
+
+O [GitHub Actions](https://github.com/1chard/AltLive/actions/workflows/release.yml) executa a auditoria npm do AltLive, testes, verificação TypeScript e compilação em Windows. O build usa o lockfile do Vencord no commit abaixo. Para reproduzir localmente, use Node 26, pnpm 12.15.0, PowerShell 7, MSVC x64 e Windows SDK. Execute npm ci e npm test, coloque um checkout limpo do commit em Vencord/ e execute `./scripts/build.ps1`.
+
+Pull requests, main e execuções manuais produzem apenas artefatos de teste. Para lançar uma versão, atualize as versões, aguarde o build da main e envie uma tag vX.Y.Z correspondente ao package.json. Apenas o job de publicação da tag pode gravar releases. Ele verifica o SHA-256 e gera a atestação do ZIP no GitHub antes da publicação.
 
 ## Organização
 

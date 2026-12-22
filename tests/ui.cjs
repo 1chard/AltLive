@@ -1,5 +1,5 @@
 const es=require("esbuild"),vm=require("node:vm"),assert=require("node:assert/strict");
-const {document}=require("linkedom").parseHTML('<html><body><section class="panels_a"></section><div class="voiceUser_b"><div class="content_c"></div></div></body></html>');
+const {document}=new (require("jsdom").JSDOM)('<html><body><section class="panels_a"></section><div class="voiceUser_b"><div class="content_c"></div></div></body></html>').window;
 const row=document.querySelector(".voiceUser_b"), uid="123456789012345678",room="999999999999999999",id="f".repeat(32);
 row.__reactFiber$demo={memoizedProps:{user:{id:uid}}};
 const source=require('fs').readFileSync("plugin/index.tsx","utf8")+"\nexport {poll,Panel,Picker};export function demo(v:string){shareRoom=v;}";

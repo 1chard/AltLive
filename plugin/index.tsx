@@ -7,7 +7,7 @@ import { createLinks } from "./links";
 import { follow, announce, session as s, shutdown, update, requestWatch, checkViewer } from "./session";
 import { native } from "./config";
 
-let captureError="";
+let captureError="", audioStatus="";
 let links=createLinks(), last="", shareRoom="", epoch=0, running=false;
 let timer: ReturnType<typeof setInterval>, unsub:()=>void;
 const watch=(id:string)=>{
@@ -37,6 +37,8 @@ async function poll(){
         const state=await native.captureState();
         if(epoch!==revision)return;
         const was=s.capture;
+        const sound=state.active ? state.audioStatus||"" : "";
+        if(sound!==audioStatus){audioStatus=sound;update();}
         if(state.active!==was||state.open!==s.opening){
             captureError=state.failure||"";
             s.capture=state.active;
@@ -139,7 +141,7 @@ function Panel({close}:{close:()=>void}){
     if(selecting===s.room&&!s.opening)return <div key="picker" style={panelStyle}><Picker cancel={()=>setSelecting(null)}/></div>;
     const name=s.room?ChannelStore.getChannel(s.room)?.name||"Canal de voz":"Compartilhar tela";
     return <div style={panelStyle}>
-        <div style={{...row,justifyContent:"space-between"}}><b>{name}</b><small style={small}>0.0.3</small></div>
+        <div style={{...row,justifyContent:"space-between"}}><b>{name}</b><small style={small}>0.0.4</small></div>
         <div role="status" style={{color:s.capture?"#76e8bc":"#bfc6ff",fontSize:14}}>{s.capture?(s.live?"● Ao vivo no canal":"● Captura ativa · sem anúncio"):s.opening?"Iniciando captura…":s.room?s.status:"Entre em uma chamada para anunciar."}</div>
         {s.room&&!s.active&&<button style={btn} onClick={()=>follow(s.room,true)}>Reconectar à sala</button>}
         {s.online&&<><b>Ao vivo · {s.streams.length}</b>
@@ -150,6 +152,7 @@ function Panel({close}:{close:()=>void}){
                 <span style={{flex:1,textAlign:"left",overflowWrap:"anywhere"}}>{p.name}</span> Assistir ↗</button>;
         })}</>}
         {captureError&&<small role="alert" style={{color:"#ffb1ba"}}>{captureError}</small>}
+        {s.capture&&<small role="status" style={small}>{audioStatus||"Somente vídeo"}</small>}
         {s.capture&&<button style={btn} onClick={()=>void native.showPublisher()}>Abrir controles do VDO.Ninja</button>}
         {s.opening?<button style={{...btn,background:"#a52f41"}} onClick={()=>void native.stopPublisher()}>{s.capture?"Encerrar transmissão":"Cancelar início"}</button>:<button style={primary} onClick={()=>setSelecting(s.room)}>Escolher janela ou tela</button>}
         {s.capture&&s.online&&<button style={btn} onClick={()=>{shareRoom=shareRoom?"":s.room;update();}}>{shareRoom?"Ocultar da sala":"Anunciar na sala"}</button>}
@@ -220,7 +223,7 @@ function decorate(){
             bar.style.cssText="display:flex;align-items:center;justify-content:center;gap:7px;flex-shrink:0;min-height:28px;width:calc(100% - 16px);margin:4px 8px 2px;padding:5px 8px;cursor:pointer;border-radius:7px;font-size:13px;font-weight:600";
             panel.prepend(bar);
         }
-        const label=s.capture?(s.live?"● Ao vivo":"● Transmissão privada"):s.streams.length?"● Assistir · "+s.streams.length+" ao vivo":"AltLive · Compartilhar tela";
+        const label=s.capture?(s.live?"● Ao vivo":"● Transmissão privada")+" · "+(audioStatus||"Somente vídeo"):s.streams.length?"● Assistir · "+s.streams.length+" ao vivo":"AltLive · Compartilhar tela";
         if(bar.textContent!==label){
             bar.textContent=label;
             bar.style.background=s.capture?"#155f4c":s.streams.length?"#952e42":"var(--background-modifier-hover,#383b46)";
@@ -247,7 +250,7 @@ function decorate(){
 }
 export default definePlugin({
     name:"AltLive",
-    description:"0.0.3 • Transmissões de tela por canal, com prévias e avisos ao vivo.",
+    description:"0.0.4 • Transmissões de tela por canal, com prévias e avisos ao vivo.",
     authors:[{name:"AltLive Prototype",id:0n}],
     chatBarButton:{icon:Icon,render},
     start(){
