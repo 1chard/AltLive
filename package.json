@@ -5,7 +5,7 @@
     "esbuild": "^0.28.2",
     "linkedom": "^0.18.15"
   },
-  "name": "canalcast-vencord",
+  "name": "altlive-vencord",
   "version": "0.0.1",
   "private": true,
   "scripts": {

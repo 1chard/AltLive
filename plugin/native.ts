@@ -99,7 +99,7 @@ export async function video(_e:IpcMainInvokeEvent, address:string, selection?:{i
             if(child!==audio)return;
             audio=undefined;
             trace("audio stopped "+code);
-            if(!w.isDestroyed())w.setTitle(code===2?"CanalCast • Áudio do Discord bloqueado • só vídeo":"CanalCast • Áudio indisponível • só vídeo");
+            if(!w.isDestroyed())w.setTitle(code===2?"AltLive • Áudio do Discord bloqueado • só vídeo":"AltLive • Áudio indisponível • só vídeo");
         };
         child.once("error",()=>fail(-1));
         child.once("exit",fail);
@@ -117,9 +117,9 @@ export async function video(_e:IpcMainInvokeEvent, address:string, selection?:{i
     }
     wc.setUserAgent(wc.getUserAgent().replace(/\S*Discord\S*|Electron\/\S+/gi,"").replace(/ +/g," "));
     wc.on("page-title-updated",e=>e.preventDefault());
-    w.setTitle(publisher?"CanalCast • Transmitir":"CanalCast • Assistir");
+    w.setTitle(publisher?"AltLive • Transmitir":"AltLive • Assistir");
     wc.on("console-message",(_e,_level,message)=>{
-        if(message==="VDO_AUDIO_ATTACHED" && hwnd && audio){attached=true;trace(message);w.setTitle(hwnd==="screen"?"CanalCast • Vídeo + áudio do sistema":"CanalCast • Vídeo + áudio do aplicativo");}
+        if(message==="VDO_AUDIO_ATTACHED" && hwnd && audio){attached=true;trace(message);w.setTitle(hwnd==="screen"?"AltLive • Vídeo + áudio do sistema":"AltLive • Vídeo + áudio do aplicativo");}
         if(message==="VDO_AUDIO_READY")trace(message);
         const issue=String(message).match(/NotAllowedError|NotReadableError|NotFoundError|TypeError|ReferenceError|OverconstrainedError|InvalidStateError|AbortError|Permission denied|NotSupportedError/i);
         if(issue) trace(issue[0]);
@@ -166,7 +166,7 @@ export async function video(_e:IpcMainInvokeEvent, address:string, selection?:{i
                 return grant({});
             }
             trace("approved video");
-            w.setTitle("CanalCast • Captura autorizada • feche para parar");
+            w.setTitle("AltLive • Captura autorizada • feche para parar");
             if(hwnd)startAudio(hwnd);
             granted=true;
             grant({video:source});

@@ -158,10 +158,10 @@ function Panel({close}:{close:()=>void}){
         <button style={btn} onClick={close}>Fechar painel</button>
     </div>;
 }
-function openPanel(){openModal(props=><Modal {...props} title="CanalCast" actions={[]}><Panel close={props.onClose}/></Modal>);}
+function openPanel(){openModal(props=><Modal {...props} title="AltLive" actions={[]}><Panel close={props.onClose}/></Modal>);}
 function Chat(){
     useSession();
-    return <ChatBarButton tooltip="Compartilhar via CanalCast" onClick={openPanel}>
+    return <ChatBarButton tooltip="Compartilhar via AltLive" onClick={openPanel}>
         <span style={{...row,gap:2,color:s.capture?"#3ba77e":s.streams.length?"#ed445b":"inherit"}}><Icon/>{s.streams.length||null}</span>
     </ChatBarButton>;
 }
@@ -219,7 +219,7 @@ function decorate(){
             bar.style.cssText="display:flex;align-items:center;justify-content:center;gap:7px;flex-shrink:0;min-height:28px;width:calc(100% - 16px);margin:4px 8px 2px;padding:5px 8px;cursor:pointer;border-radius:7px;font-size:13px;font-weight:600";
             panel.prepend(bar);
         }
-        const label=s.capture?(s.live?"● Ao vivo":"● Transmissão privada"):s.streams.length?"● Assistir · "+s.streams.length+" ao vivo":"CanalCast · Compartilhar tela";
+        const label=s.capture?(s.live?"● Ao vivo":"● Transmissão privada"):s.streams.length?"● Assistir · "+s.streams.length+" ao vivo":"AltLive · Compartilhar tela";
         if(bar.textContent!==label){
             bar.textContent=label;
             bar.style.background=s.capture?"#155f4c":s.streams.length?"#952e42":"var(--background-modifier-hover,#383b46)";
@@ -240,14 +240,14 @@ function decorate(){
             badge.style.cssText="flex-shrink:0;align-self:center;position:relative;z-index:2;background:#c22c44;color:white;font-size:10px;line-height:16px;font-weight:800;padding:0 5px;border-radius:4px;margin:0 5px;white-space:nowrap;cursor:pointer";
             (el.querySelector('[class*="content_"]')||el).append(badge);
         }
-        badge.title=own?"Gerenciar transmissão":"Assistir via CanalCast";
+        badge.title=own?"Gerenciar transmissão":"Assistir via AltLive";
         badge.onclick=e=>{e.preventDefault();e.stopPropagation();if(own)openPanel();else watch(id);};
     }
 }
 export default definePlugin({
-    name:"CanalCast",
+    name:"AltLive",
     description:"0.0.1 • Transmissões de tela por canal, com prévias e avisos ao vivo.",
-    authors:[{name:"CanalCast Prototype",id:0n}],
+    authors:[{name:"AltLive Prototype",id:0n}],
     chatBarButton:{icon:Icon,render},
     start(){
         running=true;

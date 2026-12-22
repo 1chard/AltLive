@@ -19,7 +19,7 @@ public static class Setup {
  static string settings {get{return Path.Combine(root,"settings","settings.json");}}
  static string config {get{return Path.Combine(dist,"sala.json");}}
  static string supplied {get{return Path.Combine(here,"sala.json");}}
- static string title="CanalCast 0.0.1";
+ static string title="AltLive 0.0.1";
  static JavaScriptSerializer json=new JavaScriptSerializer(){MaxJsonLength=16000000};
  static void Check(bool ok,string reason){if(!ok)throw new Exception(reason);}
  static void NoLink(string path){if(File.Exists(path)||Directory.Exists(path))Check((File.GetAttributes(path)&FileAttributes.ReparsePoint)==0,"Pasta ou arquivo redirecionado. Operação cancelada.");}
@@ -76,14 +76,14 @@ public static class Setup {
    if(undo){
       Check(File.Exists(Path.Combine(saved,"patcher.js"))&&File.Exists(oldSettings),"Backup incompleto.");
       var prior=Child(json.Deserialize<Dict>(File.ReadAllText(oldSettings)),"plugins");
-      foreach(string k in new[]{"ChatInputButtonAPI","CanalCast"}){
+      foreach(string k in new[]{"ChatInputButtonAPI","AltLive"}){
          if(prior.ContainsKey(k))plugins[k]=prior[k];else plugins.Remove(k);
       }
    }else{
       Check(Valid(input),"sala.json inválido. Peça o ZIP configurado ao administrador.");
       Load(next);
       File.Copy(input,Path.Combine(next,"sala.json"));
-      foreach(string k in new[]{"ChatInputButtonAPI","CanalCast"})Child(plugins,k)["enabled"]=true;
+      foreach(string k in new[]{"ChatInputButtonAPI","AltLive"})Child(plugins,k)["enabled"]=true;
       Directory.CreateDirectory(backup);File.Copy(settings,oldSettings);
    }
    string temp=Path.Combine(stage,"settings.new"),old=Path.Combine(stage,"settings.previous");
@@ -120,7 +120,7 @@ public static class Setup {
     string op=args.Length==0?"install":args[0];
     if(op=="group"){
        if(!Yes("Criar um ZIP privado usando o sala.json instalado neste PC?\n\nQuem receber o ZIP terá o código de acesso ao grupo. Envie apenas a pessoas de confiança."))return 0;
-       using(var box=new SaveFileDialog(){Filter="ZIP|*.zip",FileName="CanalCast-Grupo-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".zip",OverwritePrompt=true}){
+       using(var box=new SaveFileDialog(){Filter="ZIP|*.zip",FileName="AltLive-Grupo-"+DateTime.Now.ToString("yyyyMMdd-HHmmss")+".zip",OverwritePrompt=true}){
            if(box.ShowDialog()!=DialogResult.OK)return 0;
            Check(!File.Exists(box.FileName),"Escolha um nome novo para não sobrescrever outro pacote.");
            Pack(box.FileName);
@@ -137,9 +137,9 @@ public static class Setup {
           input=box.FileName;
        }
     }
-    if(!Yes(undo?"Restaurar a compilação anterior do Vencord e suas opções de plugin?":"Instalar CanalCast 0.0.1?\n\nO instalador salvará um backup e substituirá a compilação do Vencord. Outros plugins personalizados podem ficar indisponíveis. O áudio usa um auxiliar local opcional. Modificações do cliente são proibidas pelo Discord.\n\n"+(input==config?"Será mantido o grupo já configurado neste PC.":"Será usada a configuração de grupo fornecida.")))return 0;
+    if(!Yes(undo?"Restaurar a compilação anterior do Vencord e suas opções de plugin?":"Instalar AltLive 0.0.1?\n\nO instalador salvará um backup e substituirá a compilação do Vencord. Outros plugins personalizados podem ficar indisponíveis. O áudio usa um auxiliar local opcional. Modificações do cliente são proibidas pelo Discord.\n\n"+(input==config?"Será mantido o grupo já configurado neste PC.":"Será usada a configuração de grupo fornecida.")))return 0;
     Change(undo,input);
-    MessageBox.Show(undo?"Versão anterior restaurada. Abra o Discord.":"Instalado e ativado. Abra o Discord e clique em CanalCast acima do perfil ou no monitor na barra de mensagens.",title);return 0;
+    MessageBox.Show(undo?"Versão anterior restaurada. Abra o Discord.":"Instalado e ativado. Abra o Discord e clique em AltLive acima do perfil ou no monitor na barra de mensagens.",title);return 0;
  }catch(Exception e){MessageBox.Show(e.Message,title,MessageBoxButtons.OK,MessageBoxIcon.Warning);return 1;}
  }
 }

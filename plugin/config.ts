@@ -1,2 +1,2 @@
 import { PluginNative } from "@utils/types";
-export const native = VencordNative.pluginHelpers.CanalCast as PluginNative<typeof import("./native")>;
+export const native = VencordNative.pluginHelpers.AltLive as PluginNative<typeof import("./native")>;
