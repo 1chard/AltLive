@@ -13,8 +13,8 @@ if(Test-Path Vencord/src/userplugins/altLive){throw "Use uma cópia limpa do Ven
 Copy-Item plugin Vencord/src/userplugins/altLive -Recurse
 Push-Location Vencord
 try {
-    pnpm.cmd install --frozen-lockfile
-    pnpm.cmd build --standalone
+    pnpm install --frozen-lockfile
+    pnpm build --standalone
     .\node_modules\.bin\tsc.cmd --noEmit --skipLibCheck
 } finally {Pop-Location}
 $vs=& "$([Environment]::GetFolderPath('ProgramFilesX86'))\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
