@@ -1,4 +1,4 @@
-# VdoNinja 0.0.1
+# CanalCast 0.0.1
 
 Plugin de compartilhamento de tela para Vencord no Discord Desktop para Windows. A transmissão usa VDO.Ninja e a descoberta de sessões por canal de voz usa Supabase Realtime.
 
@@ -13,7 +13,7 @@ Plugin de compartilhamento de tela para Vencord no Discord Desktop para Windows.
 
 ## Desenvolvimento
 
-A referência externa é o [Vencord no commit 6955774](https://github.com/Vendicated/Vencord/tree/69557744dcd57933f60172bb725d8967eb2b1b9f). No projeto Vencord, o plugin ocupa src/userplugins/vdoNinja e usa @supabase/supabase-js 2.120.1. O auxiliar usa C++17, MSVC e Windows SDK. O preload e o auxiliar são componentes separados do plugin.
+A referência externa é o [Vencord no commit 6955774](https://github.com/Vendicated/Vencord/tree/69557744dcd57933f60172bb725d8967eb2b1b9f). No projeto Vencord, o plugin ocupa src/userplugins/canalCast e usa @supabase/supabase-js 2.120.1. O auxiliar usa C++17, MSVC e Windows SDK. O preload e o auxiliar são componentes separados do plugin.
 
 Para rodar os testes locais com Node.js e npm na raiz deste repositório, execute
 
