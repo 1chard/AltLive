@@ -1,0 +1,16 @@
+node_modules/
+dist/
+build/
+bin/
+obj/
+sala.json
+.env*
+*.exe
+*.dll
+*.obj
+*.pdb
+*.zip
+*.log
+*.map
+*.pem
+*.key
