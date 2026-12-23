@@ -22,6 +22,32 @@ namespace AltLive {
             bool refused=false;
             try{setup.Install();}catch(Problem){refused=true;}
             Check(refused&&File.ReadAllBytes(asar).SequenceEqual(other));
+            var vencord=Path.Combine(root,"Vencord","dist");
+            Directory.CreateDirectory(vencord);
+            var patcher=Path.Combine(vencord,"patcher.js");
+            File.WriteAllText(patcher,"// teste");
+            var settings=Path.Combine(root,"Vencord","settings.json");
+            File.WriteAllText(settings,"preferências");
+            var theme=Path.Combine(root,"Vencord","tema.css");
+            File.WriteAllText(theme,"tema");
+            var loader=Setup.PlainLoader(patcher);
+            File.WriteAllBytes(backup,original);
+            File.WriteAllBytes(asar,loader);
+            setup.Install();setup.Install();
+            Check(setup.FindDiscords().Single().Linked);
+            Check(File.ReadAllText(asar).Contains("const next = "+Json.Write(patcher)));
+            Check(File.ReadAllBytes(backup).SequenceEqual(original));
+            var newDir=Path.Combine(root,"Discord","app-1.2.4","resources");
+            Directory.CreateDirectory(newDir);
+            File.Copy(asar,Path.Combine(newDir,"app.asar"));
+            File.Copy(backup,Path.Combine(newDir,"_app.asar"));
+            setup.Remove();
+            Check(File.ReadAllBytes(asar).SequenceEqual(loader));
+            Check(File.ReadAllBytes(Path.Combine(newDir,"app.asar")).SequenceEqual(loader));
+            Check(File.ReadAllBytes(backup).SequenceEqual(original));
+            Check(File.ReadAllText(settings)=="preferências" && File.ReadAllText(theme)=="tema");
+            Check(File.ReadAllText(patcher)=="// teste");
+            Console.WriteLine("Vencord preservado após instalação, reparo, atualização simulada e remoção.");
             Console.WriteLine("Instalação, reparo, remoção e conflito verificados em pasta simulada.");
         }
     }

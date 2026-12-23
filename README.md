@@ -6,9 +6,9 @@ Compartilhamento de tela integrado ao Discord Desktop para Windows, com ou sem V
 
 No GitHub Actions, baixe o artefato windows-x64 e extraia o arquivo. Confira os hashes em SHA256SUMS.txt. Escolha apenas uma das duas opções.
 
-**Sem Vencord** — Feche o Discord Stable pela bandeja, execute AltLive-v0.0.5-Sem-Vencord.exe e escolha Instalar. Abra o Discord normalmente. A integração usa os arquivos em %APPDATA%\AltLiveDesktop e troca app.asar por um carregador, mantendo o original em _app.asar na mesma pasta. Se já houver outra modificação, o instalador interrompe a instalação. Para desfazer, feche o Discord e escolha Remover no mesmo instalador. Após uma atualização do Discord, pode ser necessário abrir o instalador novamente e escolher Atualizar ou reparar. Nenhuma atualização automática do carregador é feita.
+**Instalador independente, com ou sem Vencord** — Feche o Discord Stable pela bandeja, execute AltLive-v0.0.5-Sem-Vencord.exe e escolha Instalar. Abra o Discord normalmente. A integração usa os arquivos em %APPDATA%\AltLiveDesktop e troca app.asar por um carregador, mantendo o original em _app.asar na mesma pasta. Se o carregador padrão do Vencord já existir, o instalador guarda uma cópia dele em AltLive-Vencord.original e abre os dois juntos. O plugin AltLive do Vencord fica pausado em memória enquanto a integração independente está ativa. As preferências, os demais plugins e os temas são preservados. Carregadores desconhecidos interrompem a instalação. Para desfazer, feche o Discord e escolha Remover no mesmo instalador. Após uma atualização do Discord, pode ser necessário abrir o instalador novamente e escolher Atualizar ou reparar. Nenhuma atualização automática do carregador é feita.
 
-**Com Vencord** — Use AltLive-v0.0.5-Windows-x64.zip. Siga o procedimento de cópia manual abaixo ou indique o ZIP local no instalador PowerShell da mesma branch. O instalador online busca a última versão publicada.
+**Apenas o plugin do Vencord** — Use AltLive-v0.0.5-Windows-x64.zip. Siga o procedimento de cópia manual abaixo ou indique o ZIP local no instalador PowerShell da mesma branch. O instalador online busca a última versão publicada.
 
 Esta modificação é experimental e não oficial. O instalador não é assinado. Os testes automatizados usam simulações. Ainda é necessário confirmar uma chamada real entre dois computadores.
 

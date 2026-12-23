@@ -27,6 +27,7 @@ for(const f of files.filter(x=>x.startsWith("vdo-")))copyFileSync("audio/"+f,joi
 copyFileSync("build/package/dist/VdoWindowAudio.exe",join(dir,"VdoWindowAudio.exe"));
 copyFileSync("LICENSE",join(dir,"LICENSE"));
 writeFileSync(join(dir,"altlive.txt"),version);
+execFileSync(process.execPath,[desktop("test.cjs"),"--clean"],{stdio:"inherit"});
 execFileSync(process.execPath,[desktop("test.cjs")],{stdio:"inherit"});
 const exe="AltLive-v"+version+"-Sem-Vencord.exe";
 const compiler=join(process.env.SystemRoot,"Microsoft.NET","Framework64","v4.0.30319","csc.exe");

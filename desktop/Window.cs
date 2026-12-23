@@ -18,8 +18,8 @@ namespace AltLive {
             Font=new Font("Segoe UI",10); ClientSize=new Size(550,310); StartPosition=FormStartPosition.CenterScreen;
             FormBorderStyle=FormBorderStyle.FixedDialog;MaximizeBox=false;
             Icon=Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-            Controls.Add(new Label{Text="AltLive sem Vencord",Font=new Font("Segoe UI",18,FontStyle.Bold),Left=26,Top=22,Width=500,Height=44});
-            Controls.Add(new Label{Text="Integra o painel ao Discord Stable para Windows. Feche o Discord pela bandeja antes de continuar.\n\nO instalador guarda o app.asar original como _app.asar e instala o AltLive em %APPDATA%\\AltLiveDesktop. Use Remover para restaurar o original.\n\nSe já usa o Vencord, instale a versão de plugin.",Left=28,Top=78,Width=492,Height=160});
+            Controls.Add(new Label{Text="AltLive para Discord Desktop",Font=new Font("Segoe UI",18,FontStyle.Bold),Left=26,Top=22,Width=500,Height=44});
+            Controls.Add(new Label{Text="Integra o painel ao Discord Stable para Windows. Feche o Discord pela bandeja antes de continuar.\n\nFunciona com ou sem Vencord. O AltLive guarda o carregador anterior e preserva seus plugins e temas. Se o plugin AltLive estiver ativo, ele será pausado enquanto usar esta integração.\n\nUse Remover para restaurar a inicialização anterior.",Left=28,Top=78,Width=492,Height=160});
             install.SetBounds(26,248,210,40);remove.SetBounds(246,248,130,40);
             install.BackColor=Color.FromArgb(76,81,199);install.ForeColor=Color.White;install.FlatStyle=FlatStyle.Flat;
             remove.Text="Remover";

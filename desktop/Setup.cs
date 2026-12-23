@@ -52,9 +52,10 @@ namespace AltLive
 
         const int LoaderLimit=65536;
         static readonly Encoding utf8=new UTF8Encoding(false);
-        readonly string local,home,main,program,copies;
+        readonly string local,home,main,program,copies,patcher;
         public Setup(string appData,string localAppData){
             local=Path.GetFullPath(localAppData);
+            patcher=Path.Combine(Path.GetFullPath(appData),"Vencord","dist","patcher.js");
             home=Path.Combine(Path.GetFullPath(appData),"AltLiveDesktop");
             program=Path.Combine(home,"programa");
             main=Path.Combine(program,"main.js");
@@ -274,19 +275,39 @@ namespace AltLive
         public bool Installed { get { return File.Exists(main)||AllApps().Any(Owns); } }
         bool Owns(string dir){
             var item=Read(dir);
-            return item!=null && Same(item.Main,main) && item.Next==null;
+            return item!=null && Same(item.Main,main) && (item.Next==null || Same(item.Next,patcher));
+        }
+        static string Saved(string dir){return Path.Combine(dir,"AltLive-Vencord.original");}
+        bool VencordLoader(string file){
+            if(Directory.Exists(file)){
+                string entry=Path.Combine(file,"index.js");
+                RefuseLinks(entry);
+                return File.Exists(entry) && new FileInfo(entry).Length<LoaderLimit &&
+                    File.ReadAllText(entry).Trim().TrimEnd(';')=="require("+Json.Write(patcher)+")";
+            }
+            return File.Exists(file) && new FileInfo(file).Length<LoaderLimit &&
+                File.ReadAllBytes(file).SequenceEqual(PlainLoader(patcher));
         }
         void CheckPath(string dir){
+            RefuseLinks(Saved(dir));
             RefuseLinks(Path.Combine(local,"Discord"),Path.GetDirectoryName(dir),dir,Path.Combine(dir,"app.asar"),Path.Combine(dir,"_app.asar"));
         }
         public void Install(){
             var dir=FindDiscords().Single().Resources;
             CheckPath(dir);
             string asar=Path.Combine(dir,"app.asar"), backup=Path.Combine(dir,"_app.asar");
-            bool own=Owns(dir);
-            if(!own && (Exists(Path.Combine(dir,"app")) || Read(dir)!=null || Exists(backup) || !File.Exists(asar) || new FileInfo(asar).Length<LoaderLimit))
-                throw new Problem("Já existe outra modificação ou cópia de segurança. Se usa Vencord, escolha o plugin. Nenhum arquivo foi substituído.");
-            if(own && !File.Exists(backup))throw new Problem("Falta o arquivo original do Discord.");
+            var loader=Read(dir);
+            bool own=Owns(dir), paired=loader!=null && Same(loader.Next,patcher);
+            if(Exists(Path.Combine(dir,"app")) || (!own && !paired && (loader!=null || Exists(backup) || !File.Exists(asar) || new FileInfo(asar).Length<LoaderLimit)))
+                throw new Problem("Modificação desconhecida ou cópia de segurança em conflito. Nada foi alterado.");
+            if((own||paired) && (!File.Exists(backup)||new FileInfo(backup).Length<LoaderLimit))
+                throw new Problem("Falta o arquivo original do Discord.");
+            if(paired){
+                RefuseLinks(patcher,Path.GetDirectoryName(patcher));
+                if(!File.Exists(patcher))throw new Problem("O Vencord está incompleto. Repare o Vencord e tente de novo.");
+                if(!own && !VencordLoader(asar))throw new Problem("O carregador do Vencord não é o padrão. Nada foi alterado.");
+                if(Exists(Saved(dir)) && !VencordLoader(Saved(dir)))throw new Problem("Cópia do Vencord diferente da esperada.");
+            }
             if(Exists(program)&&!File.Exists(Path.Combine(program,"altlive.txt")))throw new Problem("Pasta de destino desconhecida.");
             Run((change,stage,copy)=>{
                 string fresh=Path.Combine(stage,"programa");
@@ -295,8 +316,9 @@ namespace AltLive
                 foreach(string item in ProgramFiles())if(!File.Exists(Path.Combine(fresh,item.Substring(9))))throw new Problem("A instalação está incompleta.");
                 change.TakeOut(program,Path.Combine(copy,"programa"));
                 change.PutIn(fresh,program);
-                if(!own)change.PutIn(asar,backup);
-                change.Write(asar,OwnLoader(main,null));
+                if(!own && paired && !Exists(Saved(dir)))change.PutIn(asar,Saved(dir));
+                if(!own && !paired)change.PutIn(asar,backup);
+                change.Write(asar,OwnLoader(main,paired?patcher:null));
             });
         }
         public void Remove(){
@@ -307,8 +329,17 @@ namespace AltLive
                     string backup=Path.Combine(dir,"_app.asar");
                     if(!File.Exists(backup))throw new Problem("Falta a cópia original do Discord.");
                     string asar=Path.Combine(dir,"app.asar");
-                    change.TakeOut(asar);
-                    change.PutIn(backup,asar);
+                    bool paired=Read(dir).Next!=null;
+                    var saved=Saved(dir);
+                    if(paired && Exists(saved) && !VencordLoader(saved))throw new Problem("Não consegui validar a cópia do Vencord.");
+                    if(paired && File.Exists(patcher)){
+                        // Uma atualização do Discord pode copiar apenas o carregador combinado.
+                        if(Exists(saved)){change.TakeOut(asar);change.PutIn(saved,asar);}
+                        else change.Write(asar,PlainLoader(patcher));
+                    }else{
+                        change.TakeOut(asar);
+                        change.PutIn(backup,asar);
+                    }
                 }
                 if(File.Exists(Path.Combine(program,"altlive.txt")))change.TakeOut(program);
             });
