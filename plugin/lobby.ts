@@ -17,7 +17,7 @@ async function shared(secret:CryptoKey,peer:string){
     const pub=await crypto.subtle.importKey("raw",decode(peer),alg,false,[]);
     return crypto.subtle.deriveKey({name:"ECDH",public:pub},secret,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
 }
-type Peer={uid:string;live:string;ask?:{to:string;key:string};answers?:Record<string,string>};
+type Peer={profile?:boolean; watching?:string;uid:string;live:string;ask?:{to:string;key:string};answers?:Record<string,string>};
 type Keys=Awaited<ReturnType<typeof pair>>;
 export class Lobby {
     private host?:Keys;
@@ -31,7 +31,7 @@ export class Lobby {
     private busy=false;
     private nextWatch=0;
     private grants:{uid:string;time:number}[]=[];
-    constructor(private room:string,private send:()=>void,private play:(id:string,uid:string)=>void,private status:(msg:string)=>void){}
+    constructor(private room:string,private send:()=>void,private play:(id:string,uid:string,key:string)=>void,private status:(msg:string)=>void){}
     dispose(){
         this.epoch++;clearTimeout(this.timer);this.host=this.request=undefined;
         this.answers.clear();this.peers=[];this.link="";
@@ -44,9 +44,12 @@ export class Lobby {
             if(this.epoch===n){this.host=keys;this.link=id;}
         }
     }
+    profile=false;
+    watching="";
+    watchers(){return [...new Set(this.peers.filter(p=>this.host && p.watching===this.host.pub && this.allowed(p.uid)).map(p=>p.uid))];}
     state(){
         const r=this.request;
-        return {uid:r||this.host?current():"",live:this.host?.pub||"",ask:r?{key:r.pub,to:r.to}:null,answers:Object.fromEntries(this.answers)};
+        return {profile:!!this.host && this.profile,watching:this.watching,uid:r||this.host||this.watching?current():"",live:this.host?.pub||"",ask:r?{key:r.pub,to:r.to}:null,answers:Object.fromEntries(this.answers)};
     }
     private allowed(uid:string){
         return uid!==current() && present(current(),this.room) && present(uid,this.room);
@@ -75,7 +78,7 @@ export class Lobby {
             const r=this.request;
             if(r&&p.live===r.to&&p.uid===r.uid&&p.answers?.[r.pub]&&!this.busy)void this.receive(r,p.answers[r.pub]);
         }
-        return this.peers.filter(p=>valid(p.live)).map(p=>[p.live,"Participante",p.uid]);
+        return this.peers.filter(p=>valid(p.live)).map(p=>[p.live,"Participante",p.uid,p.profile===true?"profile":""]);
     }
     private async grant(host:Keys,uid:string,key:string){
         if(this.working.has(key)||this.answers.has(key))return;
@@ -101,7 +104,7 @@ export class Lobby {
             const id=new TextDecoder().decode(clear);
             if(this.request!==r||!this.allowed(r.uid)||!this.peers.some(p=>p.live===r.to&&p.uid===r.uid)||!/^[a-f0-9]{32}$/.test(id))return;
             clearTimeout(this.timer);this.request=undefined;this.send();
-            this.status("Acesso aprovado.");this.play(id,r.uid);
+            this.status("Acesso aprovado.");this.play(id,r.uid,r.to);
         }catch{/* Ignore invalid replies. */}finally{this.busy=false;}
     }
 }

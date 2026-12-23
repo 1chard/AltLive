@@ -14,7 +14,7 @@
       .\AltLive-Installer.ps1 -Mode Status
       .\AltLive-Installer.ps1 -Mode Install -Yes
       .\AltLive-Installer.ps1 -VencordDir "C:\caminho\Vencord"
-      .\AltLive-Installer.ps1 -ZipPath ".\AltLive-v0.0.4-Windows-x64.zip"
+      .\AltLive-Installer.ps1 -ZipPath ".\AltLive-v0.0.5-Windows-x64.zip"
 #>
 
 [CmdletBinding()]
@@ -44,6 +44,8 @@ $script:RequiredDistFiles = @(
     'preload.js',
     'renderer.css',
     'vdo-audio.js',
+    'vdo-cinema.js',
+    'vdo-viewer.js',
     'VdoWindowAudio.exe',
     'package.json'
 )

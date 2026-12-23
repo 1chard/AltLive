@@ -1,0 +1,150 @@
+/* As cores vêm do tema do Discord. Se ele trocar os nomes, valem as de reserva. */
+.vdo-ui, #vdo-voice, .vdo-live, .vdo-tag, .vdo-chat { --vdo-live: #d22d39; --vdo-on: var(--status-positive, #23a55a); --vdo-brand: var(--brand-500, #5865f2); --vdo-soft: var(--background-mod-subtle, rgb(151 151 159 / 12%)); --vdo-hover: var(--background-mod-normal, rgb(151 151 159 / 20%)); --vdo-text: var(--text-default, #efeff0); --vdo-muted: var(--text-muted, #94959c); --vdo-line: var(--border-subtle, rgb(151 151 159 / 18%)); --vdo-box: var(--modal-background, #242429); --vdo-field: var(--input-background-default, rgb(0 0 0 / 14%)); }
+.theme-light :is(.vdo-ui, #vdo-voice, .vdo-chat) { --vdo-text: var(--text-default, #2f3035); --vdo-muted: var(--text-muted, #6d6f77); --vdo-box: var(--modal-background, #fff); }
+
+/* ---------- janela por cima do Discord ---------- */
+.vdo-ui { color: var(--vdo-text); font-family: var(--font-primary, "gg sans", "Segoe UI", sans-serif); font-size: 14px; line-height: 1.4; }
+.vdo-ui :is(button, input, select) { box-sizing: border-box; margin: 0; border: 0; color: inherit; font: inherit; }
+.vdo-layer { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; padding: 24px; box-sizing: border-box; background: rgb(0 0 0 / 70%); animation: vdo-show .12s ease-out; app-region: no-drag; -webkit-app-region: no-drag; }
+.vdo-dialog { display: flex; flex-direction: column; box-sizing: border-box; width: min(650px, 100%); max-height: calc(100vh - 48px); border: 1px solid var(--vdo-line); border-radius: 14px; background: var(--vdo-box); box-shadow: 0 16px 48px rgb(0 0 0 / 45%); outline: 0; }
+.vdo-dialog[data-wide="true"] { width: min(1180px, 100%); }
+.vdo-dialog > header { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 16px 12px 24px; }
+.vdo-dialog h2 { margin: 0; color: var(--text-strong, var(--vdo-text)); font-size: 20px; font-weight: 700; line-height: 1.25; }
+.vdo-body { min-height: 0; padding: 0 24px 16px; overflow: hidden auto; scrollbar-width: thin; }
+.vdo-ui .vdo-close { flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border-radius: 8px; background: none; color: var(--vdo-muted); cursor: pointer; }
+.vdo-ui .vdo-close:hover { background: var(--vdo-hover); color: var(--vdo-text); }
+.vdo-ui .vdo-button { min-height: 32px; padding: 5px 14px; border-radius: 8px; background: var(--vdo-brand); color: #fff; font-weight: 500; white-space: nowrap; cursor: pointer; }
+.vdo-ui .vdo-button[data-kind="secondary"] { background: var(--vdo-hover); color: var(--vdo-text); }
+.vdo-ui .vdo-button[data-kind="danger"] { background: var(--vdo-live); }
+.vdo-button:hover { filter: brightness(1.12); }
+.vdo-ui .vdo-switch { appearance: none; position: relative; flex: none; width: 36px; height: 20px; border-radius: 10px; background: rgb(128 128 140 / 55%); cursor: pointer; transition: background .12s; }
+.vdo-switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: translate .12s; }
+.vdo-ui .vdo-switch:checked { background: var(--vdo-brand); }
+.vdo-switch:checked::after { translate: 16px; }
+
+/* ---------- avisos ---------- */
+/* Acima do campo de escrever do chat. */
+#vdo-avisos { position: fixed; right: 16px; bottom: 88px; z-index: 3001; display: grid; gap: 8px; width: min(340px, calc(100vw - 32px)); pointer-events: none; app-region: no-drag; }
+#vdo-avisos .vdo-aviso { display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; padding: 12px 14px; border: 1px solid var(--vdo-line); border-radius: 12px; background: var(--vdo-box); box-shadow: 0 8px 24px rgb(0 0 0 / 40%); text-align: left; pointer-events: auto; animation: vdo-show .15s ease-out; }
+#vdo-avisos button.vdo-aviso { cursor: pointer; }
+#vdo-avisos button.vdo-aviso:hover { border-color: var(--vdo-brand); }
+.vdo-aviso > svg { flex: none; color: var(--vdo-brand); }
+.vdo-aviso[data-kind="error"] > svg { color: var(--status-warning, #f0b232); }
+.vdo-aviso > img { flex: none; width: 36px; height: 36px; border-radius: 50%; }
+.vdo-aviso > span { min-width: 0; overflow-wrap: anywhere; }
+.vdo-aviso b { display: block; font-weight: 600; }
+.vdo-aviso small { display: block; color: var(--vdo-muted); font-size: 13px; }
+
+/* ---------- base ---------- */
+.vdo-panel { container-type: inline-size; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.vdo-panel p, .vdo-panel h3 { margin: 0; }
+.vdo-panel small { font-size: 12px; font-weight: 400; color: var(--vdo-muted); }
+.vdo-grow { flex: 1; min-width: 0; }
+.vdo-ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vdo-glyph { flex: none; }
+.vdo-hint, .vdo-panel small.vdo-hint { text-align: center; font-size: 12px; line-height: 1.6; color: var(--vdo-muted); }
+.vdo-empty { grid-column: 1 / -1; padding: 32px 12px; text-align: center; color: var(--vdo-muted); }
+.vdo-card { border: 1px solid var(--vdo-line); border-radius: 12px; background: var(--card-background-default, var(--vdo-soft)); }
+.vdo-ui .vdo-text { padding: 0; background: none; color: var(--text-link, var(--vdo-brand)); font-size: 12px; cursor: pointer; }
+.vdo-text:hover { text-decoration: underline; }
+
+.vdo-notice { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--vdo-soft); }
+.vdo-notice > .vdo-glyph { color: var(--status-warning, #f0b232); }
+.vdo-notice[data-kind="error"] { background: var(--background-feedback-mod-critical, rgb(218 62 68 / 15%)); }
+.vdo-notice[data-kind="error"] > .vdo-glyph { color: var(--text-feedback-critical, #f57976); }
+
+/* ---------- escolher ---------- */
+/* Colunas e altura vêm de fitGrid, no panel.tsx: as imagens diminuem até caberem todas. */
+.vdo-grid { user-select: none; display: grid; grid-auto-rows: max-content; gap: 10px; box-sizing: border-box; margin: 0 -4px; padding: 4px; overflow: auto hidden; scrollbar-width: thin; scrollbar-color: rgb(151 151 159 / 45%) transparent; }
+.vdo-ui .vdo-source { min-width: 0; padding: 0; background: none; color: var(--vdo-text); text-align: left; cursor: pointer; }
+.vdo-thumb { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 10px; outline: 2px solid transparent; outline-offset: 2px; background: #111214; color: #a9adb8; }
+.vdo-thumb > img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.vdo-thumb > img.vdo-thumb-icon { width: 36px; height: 36px; }
+.vdo-do { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / 50%); opacity: 0; transition: opacity .1s; }
+.vdo-do b { padding: 5px 12px; border-radius: 8px; background: var(--vdo-brand); color: #fff; font-size: 13px; font-weight: 600; }
+.vdo-source:is(:hover, :focus-visible) .vdo-thumb { outline-color: var(--vdo-brand); }
+.vdo-source:is(:hover, :focus-visible) .vdo-do { opacity: 1; }
+.vdo-source-name { display: flex; align-items: center; gap: 6px; box-sizing: border-box; height: 26px; padding: 6px 2px 0; font-size: 13px; line-height: 20px; }
+.vdo-source-name img { flex: none; width: 16px; height: 16px; }
+.vdo-source-name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vdo-wait::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 9%) 50%, transparent 70%) 0 / 250% 100%; animation: vdo-shine 1.3s linear infinite; }
+
+.vdo-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; min-height: 36px; }
+.vdo-option { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 300px; font-weight: 500; cursor: pointer; }
+.vdo-option > .vdo-glyph { color: var(--vdo-muted); }
+.vdo-option[data-on="true"] > .vdo-glyph { color: var(--vdo-text); }
+.vdo-ui .vdo-select { padding: 6px 8px; border: 1px solid var(--input-border-default, var(--vdo-line)); border-radius: 8px; background: var(--vdo-field); color: var(--vdo-text); font: inherit; cursor: pointer; }
+.vdo-select option { background: var(--background-base-lower, #2b2d31); color: var(--text-default, #fff); }
+.vdo-tip { flex: 1 1 180px; min-width: 0; text-align: right; }
+.vdo-search { flex: 0 1 180px; margin-left: auto; display: flex; align-items: center; gap: 8px; min-width: 110px; padding: 0 10px; border: 1px solid var(--input-border-default, var(--vdo-line)); border-radius: 8px; background: var(--vdo-field); color: var(--vdo-muted); cursor: text; }
+.vdo-search:focus-within { border-color: var(--vdo-brand); }
+.vdo-ui .vdo-search input { flex: 1; width: 0; min-width: 0; padding: 7px 0; border: 0; outline: 0; background: none; color: var(--vdo-text); font: inherit; }
+
+.vdo-ui .vdo-more { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border-radius: 8px; background: none; color: var(--vdo-muted); cursor: pointer; }
+.vdo-ui .vdo-more:is(:hover, [aria-expanded="true"]) { background: var(--vdo-hover); color: var(--vdo-text); }
+.vdo-preferences { padding-top: 10px; border-top: 1px solid var(--vdo-line); }
+
+/* ---------- sua transmissão ---------- */
+.vdo-stage { display: flex; gap: 16px; padding: 14px; }
+.vdo-ui .vdo-stage-thumb { position: relative; flex: none; display: grid; place-items: center; width: 200px; padding: 0; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 10px; background: #111214; color: #a9adb8; cursor: pointer; }
+.vdo-stage-thumb:disabled { cursor: default; }
+.vdo-stage-thumb:not(:disabled):hover img { filter: brightness(1.15); }
+.vdo-stage-thumb img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.vdo-pill { position: absolute; top: 8px; left: 8px; padding: 0 7px; border-radius: 6px; background: rgb(0 0 0 / 72%); color: #fff; font-size: 11px; font-weight: 700; line-height: 20px; font-variant-numeric: tabular-nums; }
+.vdo-pill[data-on="true"] { background: var(--vdo-live); }
+.vdo-stage-info { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.vdo-names { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.vdo-stage-info > b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 16px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; color: var(--text-strong, var(--vdo-text)); }
+.vdo-stage-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.vdo-stage-options { padding: 10px 14px; border-top: 1px solid var(--vdo-line); }
+
+/* ---------- quem está ao vivo ---------- */
+.vdo-people { display: flex; flex-wrap: wrap; gap: 8px; }
+.vdo-ui .vdo-person { flex: 1 1 260px; display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-width: 0; padding: 8px 8px 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--vdo-live) 14%, transparent); color: var(--vdo-text); font-size: 14px; text-align: left; cursor: pointer; }
+.vdo-ui .vdo-person:hover { background: color-mix(in srgb, var(--vdo-live) 22%, transparent); }
+.vdo-person b { font-weight: 600; }
+.vdo-avatar { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; outline: 2px solid var(--vdo-live); outline-offset: 1px; background: var(--vdo-hover); }
+.vdo-avatar img { width: 100%; height: 100%; border-radius: 50%; }
+.vdo-watch { flex: none; padding: 5px 14px; border-radius: 8px; background: var(--control-connected-background-default, #00863a); color: #fff; font-weight: 500; }
+.vdo-person:hover .vdo-watch { filter: brightness(1.12); }
+
+/* Janela baixa: menos espaço entre as partes, para sobrar altura para as imagens. */
+@media (max-height: 640px) { .vdo-panel { gap: 8px; } .vdo-layer { padding: 8px; } .vdo-dialog { max-height: calc(100vh - 16px); } .vdo-dialog > header { padding-block: 10px 6px; } .vdo-body { padding-bottom: 10px; } }
+
+/* ---------- botão na barra de mensagens ---------- */
+.vdo-chat { flex: none; align-self: center; display: flex; align-items: center; gap: 3px; height: 32px; padding: 0 6px; border: 0; border-radius: 8px; background: none; color: var(--interactive-icon-default, var(--vdo-muted)); font-size: 12px; cursor: pointer; }
+.vdo-chat:hover { background: var(--vdo-hover); color: var(--vdo-text); }
+.vdo-chat b:empty { display: none; }
+.vdo-chat[data-mode="mine"] { color: var(--vdo-on); }
+.vdo-chat[data-mode="watch"] { color: var(--status-danger, #da3e44); }
+
+/* ---------- barra acima do perfil ---------- */
+#vdo-voice { flex-shrink: 0; display: flex; align-items: center; gap: 4px; box-sizing: border-box; width: calc(100% - 16px); height: 36px; margin: 8px 8px 0; padding: 4px; border-radius: 8px; background: var(--vdo-soft); color: var(--vdo-text); font-size: 14px; }
+#vdo-voice button { height: 28px; border: 0; border-radius: 6px; color: inherit; font-family: inherit; font-size: inherit; font-weight: 500; line-height: 28px; cursor: pointer; }
+.vdo-bar-main { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 6px; background: none; text-align: left; }
+.vdo-bar-main svg { flex: none; }
+.vdo-bar-main span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vdo-bar-go { flex: none; padding: 0 10px; background: var(--vdo-hover); }
+.vdo-bar-go[hidden] { display: none; }
+#vdo-voice[data-mode="idle"]:hover { background: var(--vdo-hover); }
+#vdo-voice[data-mode="mine"] { background: color-mix(in srgb, var(--vdo-on) 18%, transparent); }
+#vdo-voice[data-mode="mine"] svg { color: var(--vdo-on); }
+#vdo-voice[data-mode="mine"] .vdo-bar-go { background: var(--vdo-live); color: #fff; }
+#vdo-voice[data-mode^="watch"] { background: color-mix(in srgb, var(--vdo-live) 20%, transparent); }
+#vdo-voice[data-mode^="watch"] svg { color: var(--status-danger, #da3e44); }
+#vdo-voice[data-mode="watch"] .vdo-bar-go { background: var(--control-connected-background-default, #00863a); color: #fff; }
+.vdo-bar-go:hover { filter: brightness(1.12); }
+
+/* ---------- selo na lista de voz ---------- */
+/* order: o Discord às vezes refaz o nome depois que o selo já está na linha, e o nome entraria depois dele. */
+.vdo-live, .vdo-tag { order: 1; }
+.vdo-live { position: relative; z-index: 2; border: 0; font-family: inherit; flex-shrink: 0; align-self: center; margin: 0 4px; padding: 0 6px; border-radius: 8px; background: var(--vdo-live); color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; white-space: nowrap; cursor: pointer; }
+.vdo-live:hover, .vdo-tag:hover { filter: brightness(1.15); }
+/* O mesmo selo nas listas de membros e de conversas e no perfil. */
+.vdo-tag { flex-shrink: 0; align-self: center; border: 0; margin-left: 6px; padding: 0 6px; border-radius: 8px; background: var(--vdo-live); color: #fff; font-family: inherit; font-size: 10px; font-weight: 700; line-height: 16px; white-space: nowrap; cursor: pointer; }
+
+.vdo-ui :is(button, input, select):focus-visible, #vdo-voice button:focus-visible, :is(.vdo-chat, .vdo-live, .vdo-tag):focus-visible { outline: 2px solid var(--border-focus, #00b0f4); outline-offset: 2px; }
+.vdo-ui .vdo-search input:focus-visible { outline: 0; }
+@keyframes vdo-show { from { opacity: 0; } }
+@keyframes vdo-shine { from { background-position: 125% 0; } to { background-position: -125% 0; } }
+@media (prefers-reduced-motion: reduce) { .vdo-ui, .vdo-ui *, .vdo-ui *::after { animation: none !important; transition: none !important; } }

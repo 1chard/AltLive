@@ -51,6 +51,20 @@ bool allowed(DWORD pid,DWORD host){
 }
 #define CHECK(x) if(FAILED(x))return __LINE__
 int wmain(int argc,wchar_t** argv){
+    if(argc==4 && wcscmp(argv[1],L"watch")==0){
+        HWND window=(HWND)(uintptr_t)(DWORD)wcstoull(argv[2],nullptr,10);
+        HANDLE parent=OpenProcess(SYNCHRONIZE,FALSE,wcstoul(argv[3],nullptr,10));
+        if(!parent)return 1;
+        int previous=-1;
+        while(IsWindow(window)&&WaitForSingleObject(parent,400)==WAIT_TIMEOUT){
+            int minimized=IsIconic(window)!=FALSE;
+            if(previous==minimized)continue;
+            DWORD written=0;
+            if(!WriteFile(GetStdHandle(STD_OUTPUT_HANDLE),minimized?"1":"0",1,&written,nullptr))break;
+            previous=minimized;
+        }
+        CloseHandle(parent);return 0;
+    }
     if(argc!=3)return 1;
     HANDLE out=GetStdHandle(STD_OUTPUT_HANDLE);
     if(GetFileType(out)!=FILE_TYPE_PIPE)return 5;

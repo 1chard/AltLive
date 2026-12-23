@@ -1,10 +1,34 @@
-# AltLive 0.0.4
+# AltLive 0.0.5
 
-Plugin de compartilhamento de tela para Vencord no Discord Desktop para Windows. A transmissão usa VDO.Ninja e a descoberta de sessões por canal de voz usa Supabase Realtime.
+Compartilhamento de tela integrado ao Discord Desktop para Windows, com ou sem Vencord. A transmissão usa VDO.Ninja e a descoberta de sessões por canal de voz usa Supabase Realtime.
 
-## Instalação e segurança
+## Como testar a versão 0.0.5
 
-Baixe o ZIP Windows x64 em [Releases](https://github.com/1chard/AltLive/releases/latest). Consulte a [política de segurança](SECURITY.md) para verificar a procedência e conhecer os alertas anteriores. No PowerShell, compare o resultado de `Get-FileHash .\AltLive-v0.0.4-Windows-x64.zip` com SHA256SUMS.txt. Pare se houver divergência ou alerta do antivírus.
+No GitHub Actions, baixe o artefato windows-x64 e extraia o arquivo. Confira os hashes em SHA256SUMS.txt. Escolha apenas uma das duas opções.
+
+**Sem Vencord** — Feche o Discord Stable pela bandeja, execute AltLive-v0.0.5-Sem-Vencord.exe e escolha Instalar. Abra o Discord normalmente. A integração usa os arquivos em %APPDATA%\AltLiveDesktop e troca app.asar por um carregador, mantendo o original em _app.asar na mesma pasta. Se já houver outra modificação, o instalador interrompe a instalação. Para desfazer, feche o Discord e escolha Remover no mesmo instalador. Após uma atualização do Discord, pode ser necessário abrir o instalador novamente e escolher Atualizar ou reparar. Nenhuma atualização automática do carregador é feita.
+
+**Com Vencord** — Use AltLive-v0.0.5-Windows-x64.zip. Siga o procedimento de cópia manual abaixo ou indique o ZIP local no instalador PowerShell da mesma branch. O instalador online busca a última versão publicada.
+
+Esta modificação é experimental e não oficial. O instalador não é assinado. Os testes automatizados usam simulações. Ainda é necessário confirmar uma chamada real entre dois computadores.
+
+## Fusão com a interface VdoNinja 1.3.1
+
+Esta é uma compilação de teste do AltLive, sem publicação ou atestação do GitHub. O instalador online baixa a versão publicada, que pode ser diferente desta cópia. Para testar a fusão, use o pacote local e mantenha backup privado da pasta dist. Não ative o VdoNinja independente junto com o AltLive.
+
+- Abra Compartilhar tela acima do perfil ou no chat. Selecione a fonte, confira o nome, o áudio e a sala e confirme. As prévias se atualizam enquanto o seletor está visível. A resolução máxima fica salva.
+- Trocar janela mantém o link, desliga o áudio e exige nova confirmação. Se a fonte mudar antes da autorização, a captura é encerrada. O auxiliar C++ continua bloqueando a captura direta de áudio do Discord e informa quando a janela é minimizada.
+- A transmissão mostra duração e contagem de espectadores. A identificação pelo nome é opcional em Mais opções e usa a presença da chamada. A contagem é uma estimativa. Participantes podem declarar dados incorretos.
+- O selo de perfil é opcional e limitado à chamada. Avisar no chat envia uma mensagem pela conta do usuário sem o link e tenta removê-la no encerramento. O chat pode ser lido fora da chamada. As opções de áudio, mensagem e perfil começam desligadas a cada transmissão.
+- Assistir solicita o convite cifrado. O cinema suporta chat lateral, destaque, miniplayer móvel, volume por pessoa, tela cheia, PiP e janela destacada. Na janela destacada, use F11, M e as setas para cima e para baixo. Um link direto copiado manualmente dispensa o pedido e pode ser repassado.
+- Trocar, entrar ou sair de chamada encerra a captura e os players. É possível transmitir fora de uma chamada com convite manual. O cliente não participa da sala pública do VdoNinja e não exige migração de SQL.
+- O cinema adiciona https://vdo.ninja a frame-src e usa um iframe restrito. O endereço de reprodução fica acessível ao cliente local e aos plugins que podem ler o DOM. Instale apenas plugins confiáveis.
+
+O código de interface, os preloads e partes do processo nativo foram adaptados do código-fonte VdoNinja 1.3.1 fornecido para esta fusão, sob GPLv3. A base é o AltLive 9a46f83. A pasta desktop contém o adaptador e o instalador para uso direto, com componentes do mesmo projeto.
+
+## Instalação com Vencord e segurança
+
+Baixe o ZIP Windows x64 em [Releases](https://github.com/1chard/AltLive/releases/latest). Consulte a [política de segurança](SECURITY.md) para verificar a procedência e conhecer os alertas anteriores. No PowerShell, compare o resultado de `Get-FileHash .\AltLive-v0.0.5-Windows-x64.zip` com SHA256SUMS.txt. Pare se houver divergência ou alerta do antivírus.
 
 1. Use Discord Stable com o Vencord padrão no Windows 11 x64. Encerre o Discord pela bandeja.
 2. Extraia o ZIP e abra `%APPDATA%\Vencord`. Se não encontrar `dist\patcher.js`, confira a instalação antes de continuar.
@@ -27,7 +51,7 @@ Em `installer/` há um instalador que baixa automaticamente a última release do
 - **PowerShell:** execute `.\installer\AltLive-Installer.ps1` para abrir o menu interativo, ou use parâmetros:
   - `-Mode Install` / `-Mode Update` / `-Mode CheckUpdate` / `-Mode Restore` / `-Mode Status`
   - `-VencordDir "C:\caminho\Vencord"` para apontar outra pasta do Vencord
-  - `-ZipPath ".\AltLive-v0.0.4-Windows-x64.zip"` para instalar de um ZIP local
+  - `-ZipPath ".\AltLive-v0.0.5-Windows-x64.zip"` para instalar de um ZIP local
   - `-Yes` para confirmar automaticamente
 
 ## Publicação automática

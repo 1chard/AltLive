@@ -15,6 +15,7 @@ function instance(limited=false,store=new Map()){
  presenceState(){return {a:[...users.keys()].filter(c=>c.topic===this.topic).map(c=>users.get(c))}},
  removeChannel:async function(){users.delete(this);sync()}});
  vm.runInNewContext(script,{URL,crypto,module,TextEncoder,TextDecoder,atob,btoa,setInterval,clearInterval,setTimeout,clearTimeout,require:id=>id==="@webpack/common"?common:id==="./config"?{native:{settings:()=>({url:"https://test.supabase.co",key:"sb_publishable_1234567890123456"}),video(url){played.push(url);return Promise.resolve()},closeAll(){},closeViewers(){}}}:id==="@api/DataStore"?{get:k=>store.get(k),set:(k,v)=>store.set(k,v)}:{createClient}});
+ module.exports.setPlayer(id=>played.push("https://vdo.ninja/?view="+id));
  return module.exports;
 }
 (async()=>{
@@ -34,6 +35,15 @@ denied=false;
 sync();
 for(let i=0;i<100&&!played.length;i++)await wait(20);
 assert.deepEqual(played,["https://vdo.ninja/?view="+id]);
+a.visibility(true,"");
+await tick();
+assert.equal(b.session.streams[0][3],"profile");
+b.visibility(false,b.session.streams[0][0]);
+await tick();
+assert.equal(a.watchers()[0],"222222222222222222");
+b.visibility(false,"");
+await tick();
+assert.equal(a.watchers().length,0);
 console.log("Voice denial, encrypted approval and hidden URL OK");
 b.follow(w);assert.equal(b.session.streams.length,0);await tick();
 assert.equal(b.session.online,true);assert.equal(b.session.streams.length,0);

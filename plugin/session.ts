@@ -2,16 +2,17 @@ import { createClient, type RealtimeChannel, type SupabaseClient } from "@supaba
 import { native } from "./config";
 import * as Store from "@api/DataStore";
 
-import { Lobby, present } from "./lobby";
+import { Lobby } from "./lobby";
 
 let lobby:Lobby|undefined;
-let viewing="";
-export function checkViewer(){
-    if(viewing&&!present(viewing,session.room)){
-        viewing="";
-        void native.closeViewers();
-    }
+let playApproved: ((id:string,uid:string,key:string)=>void) | undefined;
+export function setPlayer(fn?:typeof playApproved){playApproved=fn;}
+let sendState=()=>{};
+export function visibility(profile:boolean, watching:string){
+    if(!lobby || (lobby.profile===profile && lobby.watching===watching))return;
+    lobby.profile=profile; lobby.watching=watching; sendState();
 }
+export function watchers(){return lobby?.watchers()??[];}
 export function requestWatch(to:string){
     void lobby?.watch(to).catch(()=>update("Erro ao solicitar acesso."));
 }
@@ -22,7 +23,7 @@ let channel: RealtimeChannel | undefined;
 let desired = "", version = 0;
 const listeners = new Set<() => void>();
 export const session = {
-    capture:false, opening:false, device: "", room: "", status: "Desconectado", active: false, online: false, busy: false, live: false,
+    device: "", room: "", status: "Desconectado", active: false, online: false, busy: false, live: false,
     streams: [] as string[][],
     subscribe(fn: () => void) {
         listeners.add(fn);
@@ -40,7 +41,7 @@ export function leave(status = "Desconectado") {
     stopRenewal();
     channel = undefined;
     desired = "";
-    lobby?.dispose();lobby=undefined;
+    sendState=()=>{};lobby?.dispose();lobby=undefined;
     Object.assign(session, { active: false, online: false, busy: false, live: false, streams: [] });
     update(status);
     if (old && previous) pending = pending.then(async () => { await old.removeChannel(previous); }).catch(() => {});
@@ -123,10 +124,10 @@ async function connect(room: string) {
                 if(await c.track(lobby.state())!=="ok") throw Error();
             }).catch(()=>{if(channel===c)leave("Falha na solicitação. Reconecte à sala.");});
         };
-        lobby=new Lobby(room,send,(id,uid)=>{
+        sendState=send;
+        lobby=new Lobby(room,send,(id,uid,key)=>{
             if(channel!==c)return;
-            viewing=uid;
-            void native.video("https://vdo.ninja/?view="+id).catch(()=>update("Erro ao abrir o vídeo."));
+            playApproved?.(id,uid,key);
         },update);
         c.on("presence", { event: "sync" }, () => sync(c)).subscribe(status => {
             if (channel !== c) return;
@@ -139,7 +140,7 @@ async function connect(room: string) {
     }
 }
 export function shutdown(){
-    viewing="";target = "";
+    revision++; target = "";
     session.room = "";
     leave();
     if(client) {
@@ -159,7 +160,7 @@ export function follow(voice: string, retry=false) {
     target=next;
     const turn=++revision;
     session.room=next;
-    if(changed){viewing="";session.capture=session.opening=false;void native.closeAll();}
+    if(changed){void native.closeAll();}
     leave(next ? "Conectando ao canal…" : "Entre em um canal de voz.");
     if(next) pending=pending.then(async()=>{
         if(turn===revision && target===next) await connect(next);
