@@ -1,12 +1,13 @@
 <#
-    AltLive - instalador automatico para Vencord (Windows x64)
+    AltLive - instalador nativo e para Vencord (Windows x64)
 
     Baixa a ultima release oficial do AltLive no GitHub Releases, valida o
-    SHA-256, fecha o Discord, faz backup da pasta dist atual do Vencord e
-    instala a nova compilacao com rollback automatico em caso de erro.
+    SHA-256 e oferece instalacao nativa ou como plugin do Vencord.
 
     Uso:
       .\AltLive-Installer.ps1
+      .\AltLive-Installer.ps1 -Mode InstallNative
+      .\AltLive-Installer.ps1 -Mode UninstallNative
       .\AltLive-Installer.ps1 -Mode Install
       .\AltLive-Installer.ps1 -Mode Update
       .\AltLive-Installer.ps1 -Mode CheckUpdate
@@ -19,12 +20,14 @@
 
 [CmdletBinding()]
 param(
-    [ValidateSet('Menu', 'Install', 'Update', 'CheckUpdate', 'Restore', 'Status')]
+    [ValidateSet('Menu', 'InstallNative', 'UninstallNative', 'Install', 'Update', 'CheckUpdate', 'Restore', 'Status')]
     [string] $Mode = 'Menu',
 
     [string] $VencordDir = '',
 
     [string] $ZipPath = '',
+
+    [string] $NativePath = '',
 
     [switch] $Yes
 )
@@ -33,7 +36,7 @@ $script:PrevErrorAction = $ErrorActionPreference
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-try { Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force } catch { }
+
 
 $script:GitHubRepo = '1chard/AltLive'
 $script:GitHubApi = "https://api.github.com/repos/$($script:GitHubRepo)"
@@ -146,7 +149,7 @@ function Save-Text([string]$path, [string]$text) {
 function Show-Banner {
     Write-Host ''
     Write-Host '  AltLive' -ForegroundColor Cyan
-    Write-Host '  Instalador automatico para Vencord (Windows x64)' -ForegroundColor DarkGray
+    Write-Host '  Instalador nativo e para Vencord (Windows x64)' -ForegroundColor DarkGray
     Write-Host "  https://github.com/$($script:GitHubRepo)" -ForegroundColor DarkGray
     Write-Host ''
 }
@@ -532,6 +535,9 @@ function Get-LatestRelease {
         if ($zipAsset.browser_download_url -notmatch '^https://' -or $shaAsset.browser_download_url -notmatch '^https://') {
             throw 'URLs de download nao usam HTTPS.'
         }
+        $nativeAsset = @($rel.assets) | Where-Object { $_.name -eq "AltLive-v$version-Nativo.exe" } | Select-Object -First 1
+        $nativeDigest = ''
+        if ($nativeAsset -and $nativeAsset.digest -match '^sha256:([0-9a-fA-F]{64})$') { $nativeDigest = $Matches[1].ToLowerInvariant() }
         $apiDigest = ''
         if ($zipAsset.PSObject.Properties['digest'] -and $zipAsset.digest -match '^sha256:([0-9a-fA-F]{64})$') {
             $apiDigest = $Matches[1].ToLowerInvariant()
@@ -542,6 +548,7 @@ function Get-LatestRelease {
             ZipName   = $zipName
             ZipUrl    = [string]$zipAsset.browser_download_url
             ShaUrl    = [string]$shaAsset.browser_download_url
+            NativeDigest = $nativeDigest
             ApiDigest = $apiDigest
             HtmlUrl   = [string]$rel.html_url
         }
@@ -561,6 +568,7 @@ function Get-LatestRelease {
             ZipName   = $zipName
             ZipUrl    = "$base/$zipName"
             ShaUrl    = "$base/SHA256SUMS.txt"
+            NativeDigest = ''
             ApiDigest = ''
             HtmlUrl   = "https://github.com/$($script:GitHubRepo)/releases/tag/$tag"
         }
@@ -614,7 +622,7 @@ function Expand-AltLiveDist([string]$zipFile, [string]$destDist) {
                     $inStream.Dispose()
                 }
                 $extracted++
-            } elseif ($normalized -notin @('README.md', 'SECURITY.md', 'LICENSE')) {
+            } elseif ($normalized -notin @('README.md', 'SECURITY.md', 'LICENSE', 'NOTICE.md')) {
                 throw "Arquivo inesperado no ZIP: $($entry.FullName)"
             }
         }
@@ -686,6 +694,65 @@ function Build-RestoredSettings([string]$currentPath, [string]$backupPath) {
 
 # =========================================================================== Acoes
 
+function Get-NativeVersion {
+    $dir = Join-Path (Get-EffectiveAppData) 'AltLiveDesktop\programa'
+    $marker = Join-Path $dir 'altlive.txt'
+    if ((Test-Path -LiteralPath $marker -PathType Leaf) -and (Test-Path -LiteralPath (Join-Path $dir 'main.js') -PathType Leaf)) {
+        return [IO.File]::ReadAllText($marker).Trim()
+    }
+}
+
+function Invoke-NativeSetup([switch]$Uninstall) {
+    if ($ZipPath -or $VencordDir) { throw 'Para a versao nativa use -NativePath ou a release oficial.' }
+    if (Get-Process -Name Discord -ErrorAction SilentlyContinue) { throw 'Feche o Discord pela bandeja antes de continuar.' }
+    $action = if ($Uninstall) { 'Desinstalar a versao nativa e restaurar o carregador anterior' } else { 'Instalar ou atualizar a versao nativa no Discord Stable' }
+    if (-not (Confirm-Action "$($action)?")) { return }
+    $temp = $null
+    try {
+        if ($NativePath) {
+            $file = (Get-Item -LiteralPath $NativePath).FullName
+            $name = Split-Path -Leaf $file
+            if ($name -notmatch '^AltLive-v\d+\.\d+\.\d+-Nativo\.exe$') { throw 'Nome de instalador nativo invalido.' }
+            $sums = Join-Path (Split-Path -Parent $file) 'SHA256SUMS.txt'
+        } else {
+            $release = Get-LatestRelease
+            $name = "AltLive-v$($release.Version)-Nativo.exe"
+            $url = "https://github.com/$($script:GitHubRepo)/releases/download/v$($release.Version)"
+            $temp = Join-Path ([IO.Path]::GetTempPath()) ('AltLive-native-' + [guid]::NewGuid().ToString('N'))
+            [IO.Directory]::CreateDirectory($temp) | Out-Null
+            $file = Join-Path $temp $name
+            $sums = Join-Path $temp 'SHA256SUMS.txt'
+            Invoke-WebRequest -Uri "$url/SHA256SUMS.txt" -OutFile $sums -UseBasicParsing -TimeoutSec 20
+        }
+        Assert-NoReparsePoint $sums
+        if (-not (Test-Path -LiteralPath $sums -PathType Leaf)) { throw 'Coloque SHA256SUMS.txt da mesma release ao lado do instalador.' }
+        $expected = Get-ExpectedHashFromSums ([IO.File]::ReadAllText($sums)) $name
+        if (-not $expected) { throw "SHA256SUMS.txt nao contem $name. Confira a versao da release." }
+        if ($temp) {
+            if ($release.NativeDigest -and $release.NativeDigest -ne $expected) { throw 'Hash nativo divergente da API do GitHub.' }
+            Invoke-WebRequest -Uri "$url/$name" -OutFile $file -UseBasicParsing -TimeoutSec 60
+        }
+        Assert-NoReparsePoint $file
+        Assert-FileSha256 $file $expected $name
+        $operation = if ($Uninstall) { '--uninstall' } else { '--install' }
+        $process = Start-Process -FilePath $file -ArgumentList $operation -Wait -PassThru
+        switch ($process.ExitCode) {
+            0 { Write-Ok 'Operacao concluida. Abra o Discord normalmente.' }
+            2 { throw 'Feche o Discord pela bandeja e tente novamente.' }
+            3 { throw 'Ja existe uma instancia do instalador aberta.' }
+            4 { throw 'A versao nativa nao esta instalada.' }
+            default { throw 'Nao foi possivel concluir. Abra o instalador nativo para ver os detalhes.' }
+        }
+    } finally {
+        if ($temp) {
+            foreach ($entry in @($file,$sums)) {
+                if ($entry -and (Split-Path -Parent $entry) -eq $temp) { Remove-Item -LiteralPath $entry -Force -ErrorAction SilentlyContinue }
+            }
+            if (Test-Path -LiteralPath $temp) { [IO.Directory]::Delete($temp,$false) }
+        }
+    }
+}
+
 function Show-Status {
     $paths = Get-VencordPaths
     $resources = Get-DiscordAppResources
@@ -700,8 +767,11 @@ function Show-Status {
     if ($vencordOk) { Write-Host "    Vencord   $($paths.Root)" -ForegroundColor DarkGray }
     else { Write-Host "    Vencord   nao encontrado em $($paths.Root)" -ForegroundColor Yellow }
 
-    if ($installed) { Write-Host "    AltLive   instalado (v$installed)" -ForegroundColor Green }
-    else { Write-Host '    AltLive   nao instalado' -ForegroundColor DarkGray }
+    $nativeVersion = Get-NativeVersion
+    if ($nativeVersion) { Write-Host "    Nativo    instalado (v$nativeVersion)" -ForegroundColor Green }
+    else { Write-Host '    Nativo    nao instalado' -ForegroundColor DarkGray }
+    if ($installed) { Write-Host "    Plugin    instalado (v$installed)" -ForegroundColor Green }
+    else { Write-Host '    Plugin    nao instalado' -ForegroundColor DarkGray }
 
     if ($backup) { Write-Host "    Backup    $(Split-Path -Leaf $backup)" -ForegroundColor DarkGray }
     else { Write-Host '    Backup    nenhum backup ativo' -ForegroundColor DarkGray }
@@ -981,8 +1051,10 @@ function Show-MainMenu {
     while ($true) {
         Show-Status
         $items = @(
-            'Instalar ou atualizar AltLive (ultima release)',
-            'Verificar se ha nova versao',
+            'Instalar ou atualizar a versao nativa',
+            'Desinstalar a versao nativa',
+            'Instalar ou atualizar o plugin do Vencord',
+            'Verificar atualizacao do plugin',
             'Restaurar Vencord anterior (remover AltLive)',
             'Sair'
         )
@@ -992,9 +1064,7 @@ function Show-MainMenu {
         } else {
             Write-Host '  O que voce quer fazer?' -ForegroundColor White
             Write-Host ''
-            Write-Host '    [1] Instalar ou atualizar AltLive (ultima release)' -ForegroundColor Green
-            Write-Host '    [2] Verificar se ha nova versao' -ForegroundColor Cyan
-            Write-Host '    [3] Restaurar Vencord anterior (remover AltLive)' -ForegroundColor Yellow
+            for ($i=0; $i -lt $items.Count-1; $i++) { Write-Host "    [$($i+1)] $($items[$i])" }
             Write-Host '    [0] Sair' -ForegroundColor Gray
             Write-Host ''
             $raw = Read-Choice '  Escolha'
@@ -1002,13 +1072,17 @@ function Show-MainMenu {
                 '1' { $choice = 1 }
                 '2' { $choice = 2 }
                 '3' { $choice = 3 }
+                '4' { $choice = 4 }
+                '5' { $choice = 5 }
                 default { $choice = 0 }
             }
         }
         switch ($choice) {
-            1 { Invoke-InstallOrUpdate; return }
-            2 { Invoke-CheckUpdate; Write-Host ''; continue }
-            3 { Invoke-Restore; return }
+            1 { Invoke-NativeSetup; return }
+            2 { Invoke-NativeSetup -Uninstall; return }
+            3 { Invoke-InstallOrUpdate; return }
+            4 { Invoke-CheckUpdate; Write-Host ''; continue }
+            5 { Invoke-Restore; return }
             default { Write-Host '  Ate mais.' -ForegroundColor DarkGray; return }
         }
     }
@@ -1020,6 +1094,8 @@ Show-Banner
 $script:ExitCode = 0
 try {
     switch ($Mode) {
+        'InstallNative' { Invoke-NativeSetup }
+        'UninstallNative' { Invoke-NativeSetup -Uninstall }
         'Install'     { Invoke-InstallOrUpdate }
         'Update'      { Invoke-InstallOrUpdate -UpdateOnly }
         'CheckUpdate' { Invoke-CheckUpdate }

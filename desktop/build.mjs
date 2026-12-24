@@ -22,14 +22,15 @@ await build({...shared,platform:"node",format:"cjs",entryPoints:[desktop("main.t
         b.onResolve({filter:/^@main\/csp$/},()=>({namespace:"local",path:"csp"}));
         b.onLoad({filter:/.*/,namespace:"local"},()=>({contents:"export const CspPolicies={};"}));
     }}]});
-const files=["main.js","page.js","page.css","preload.js","vdo-audio.js","vdo-viewer.js","vdo-cinema.js","VdoWindowAudio.exe","altlive.txt","LICENSE"];
+const files=["main.js","page.js","page.css","preload.js","vdo-audio.js","vdo-viewer.js","vdo-cinema.js","VdoWindowAudio.exe","altlive.txt","LICENSE","NOTICE.md"];
 for(const f of files.filter(x=>x.startsWith("vdo-")))copyFileSync("audio/"+f,join(dir,f));
 copyFileSync("build/package/dist/VdoWindowAudio.exe",join(dir,"VdoWindowAudio.exe"));
+copyFileSync("NOTICE.md",join(dir,"NOTICE.md"));
 copyFileSync("LICENSE",join(dir,"LICENSE"));
 writeFileSync(join(dir,"altlive.txt"),version);
 execFileSync(process.execPath,[desktop("test.cjs"),"--clean"],{stdio:"inherit"});
 execFileSync(process.execPath,[desktop("test.cjs")],{stdio:"inherit"});
-const exe="AltLive-v"+version+"-Sem-Vencord.exe";
+const exe="AltLive-v"+version+"-Nativo.exe";
 const compiler=join(process.env.SystemRoot,"Microsoft.NET","Framework64","v4.0.30319","csc.exe");
 const args=["/nologo","/platform:x64","/optimize+","/codepage:65001","/warnaserror+","/reference:System.Web.Extensions.dll",
     "/resource:"+desktop("abrir.js")+",abrir.js",...files.map(f=>"/resource:"+join(dir,f)+",programa/"+f)];
