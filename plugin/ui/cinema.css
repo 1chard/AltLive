@@ -1,0 +1,108 @@
+/* O vídeo dentro do Discord. Medidas, cores e tempos seguem a tela da chamada e o player pequeno originais. */
+#vdo-cinema { position: relative; container-type: size; overflow: hidden; background: #000; color: #fff; font-family: var(--font-primary, "gg sans", "Segoe UI", sans-serif); font-size: 14px; line-height: 1.3; user-select: none; }
+#vdo-cinema > iframe { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border: 0; background: #000; pointer-events: none; }
+#vdo-cinema [hidden], .vdo-cine-tray [hidden] { display: none !important; }
+#vdo-cinema button, .vdo-cine-tray button { box-sizing: border-box; margin: 0; border: 0; color: inherit; font: inherit; cursor: pointer; }
+
+/* ---------- lugares ---------- */
+#vdo-cinema:is([data-place="tile"], [data-place="call"]) { position: absolute; inset: 0; }
+#vdo-cinema[data-place="tile"] { border-radius: inherit; }
+/* Para quem ainda não entrou, o Discord mostra os quadros das pessoas de enfeite, que ficariam por cima do vídeo. */
+:has(> #vdo-cinema[data-place="call"]) > :not(#vdo-cinema, [class*="videoControls_"]),
+:has(> #vdo-cinema[data-place="call"]) [class*="noInteraction_"] { visibility: hidden; }
+#vdo-cinema[data-place="side"] { flex: 1 1 0; min-width: 0; height: 100%; }
+/* Ao lado da conversa: o chat fica com a largura do chat da chamada, e a lista de membros sai. */
+#vdo-cinema[data-place="side"] ~ main { flex: 0 0 clamp(300px, 38%, 450px); }
+#vdo-cinema[data-place="side"] ~ :not(main) { display: none; }
+#vdo-cinema[data-place="side"][data-chat="off"] ~ * { display: none; }
+#vdo-cinema:fullscreen { width: 100vw; height: 100vh; }
+#vdo-cinema[data-idle="true"]:is(:fullscreen, [data-place="side"], [data-place="call"]) { cursor: none; }
+
+/* ---------- por cima do vídeo ---------- */
+.vdo-cine-pills { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; pointer-events: none; transition: opacity .2s ease-in-out; }
+.vdo-cine-pills span { padding: 0 8px; border-radius: 8px; background: rgb(0 0 0 / 60%); font-size: 12px; font-weight: 700; line-height: 20px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vdo-cine-pills span:empty { display: none; }
+.vdo-cine-pills .vdo-cine-live { background: #da373c; }
+#vdo-cinema[data-place="call"] .vdo-cine-pills { top: 56px; right: 16px; }
+.vdo-cine-bar { position: absolute; inset: auto 0 0; display: none; align-items: center; gap: 8px; padding: 48px 16px 16px; background: linear-gradient(transparent, rgb(0 0 0 / 75%)); transition: opacity .2s ease-in-out, transform .2s ease-in-out; }
+#vdo-cinema:is([data-place="side"], [data-place="mini"], :fullscreen) .vdo-cine-bar { display: flex; }
+.vdo-cine-name { overflow: hidden; margin-right: auto; padding: 6px 12px; border-radius: 8px; background: rgb(0 0 0 / 60%); font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }
+.vdo-cine-title { position: absolute; top: 8px; left: 8px; display: none; align-items: center; gap: 4px; max-width: calc(100% - 100px); padding: 2px 4px; background: none; font-weight: 600; transition: opacity .2s ease-in-out, transform .2s ease-in-out; }
+.vdo-cine-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vdo-cine-title:hover span { text-decoration: underline; }
+#vdo-cinema[data-idle="true"]:is([data-place="side"], [data-place="call"], :fullscreen) :is(.vdo-cine-bar, .vdo-cine-pills),
+[class*="idle_"] #vdo-cinema[data-place="tile"]:not(:fullscreen) .vdo-cine-pills { opacity: 0; }
+
+/* ---------- botões ---------- */
+.vdo-cine-tray { flex: none; display: flex; align-items: center; pointer-events: auto; color: #fff; }
+.vdo-cine-tool { position: relative; flex: none; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border-radius: 8px; background: none; color: var(--interactive-text-default, #c7c8ce); }
+#vdo-cinema .vdo-cine-tool, .vdo-cine-tray .vdo-cine-tool { background: none; color: rgb(255 255 255 / 82%); }
+#vdo-cinema .vdo-cine-tool:hover, .vdo-cine-tray .vdo-cine-tool:hover { color: #fff; }
+/* Na barra da chamada, do tamanho e com o espaço dos botões vizinhos. */
+.vdo-cine-tray .vdo-cine-tool { width: 24px; height: 24px; margin-left: 12px; }
+.vdo-cine-tray { margin-right: 4px; }
+.vdo-cine-tool:disabled { opacity: .45; cursor: default; }
+.vdo-cine-tool[data-tip]:is(:hover, :focus-visible)::after { content: attr(data-tip); position: absolute; right: 50%; bottom: calc(100% + 10px); z-index: 2; translate: 50%; padding: 8px 12px; border: 1px solid rgb(255 255 255 / 8%); border-radius: 8px; background: #2c2d32; box-shadow: 0 8px 16px rgb(0 0 0 / 30%); color: #fff; font-size: 14px; font-weight: 500; line-height: 18px; white-space: nowrap; pointer-events: none; animation: vdo-show .1s ease-out .15s backwards; }
+.vdo-cine-bar .vdo-cine-tool:last-child::after { right: 0; translate: 0; }
+:is(.vdo-cine-tool, .vdo-cine-title, .vdo-cine-join):focus-visible { outline: 2px solid var(--border-focus, #00b0f4); outline-offset: 1px; }
+.vdo-cine-join { flex: none; display: flex; align-items: center; gap: 8px; height: 36px; margin-right: 8px !important; padding: 0 14px !important; border-radius: 8px; background: var(--control-connected-background-default, #00863a); color: #fff !important; font-weight: 500 !important; white-space: nowrap; }
+.vdo-cine-join:hover { filter: brightness(1.12); }
+/* Com a barra nova no lugar, o volume da voz e a janela da chamada originais saem. Fica a tela cheia. */
+[class*="edgeControlsEnd_"]:has(> .vdo-cine-tray) > :not(.vdo-cine-tray, :last-child) { display: none; }
+.vdo-cine-tray:not([data-alone="true"]) .vdo-cine-full, :is(.vdo-cine-tray, #vdo-cinema:not([data-place="side"])) .vdo-cine-chat { display: none; }
+#vdo-cinema:fullscreen .vdo-cine-chat { display: none; }
+
+.vdo-cine-sound { position: relative; flex: none; }
+.vdo-cine-sound .vdo-cine-tool::after { display: none; }
+.vdo-cine-tray .vdo-cine-slider { left: calc(50% + 6px); }
+.vdo-cine-slider { position: absolute; bottom: 100%; left: 50%; z-index: 2; display: grid; visibility: hidden; place-items: center; box-sizing: border-box; width: 32px; height: 112px; padding: 10px 0; border-radius: 8px; background: rgb(0 0 0 / 78%); opacity: 0; translate: -50%; transition: opacity .1s, visibility .1s; }
+.vdo-cine-sound:is(:hover, :focus-within) .vdo-cine-slider { visibility: visible; opacity: 1; }
+.vdo-cine-slider input { appearance: none; width: 16px; height: 92px; margin: 0; background: none; writing-mode: vertical-lr; direction: rtl; cursor: pointer; }
+.vdo-cine-slider input::-webkit-slider-runnable-track { width: 4px; border-radius: 2px; background: linear-gradient(to top, var(--brand-500, #5865f2) var(--vdo-level, 100%), rgb(255 255 255 / 30%) 0); }
+.vdo-cine-slider input::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; margin-left: -4px; border-radius: 50%; background: #fff; }
+
+/* ---------- o que está acontecendo ---------- */
+#vdo-cinema .vdo-cine-notice { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 12px; background: #000; color: #fff; text-align: center; }
+#vdo-cinema .vdo-cine-notice[data-kind="stalled"] { background: rgb(0 0 0 / 65%); }
+.vdo-cine-notice b { font-size: 18px; font-weight: 600; }
+.vdo-cine-notice > span { max-width: 420px; color: #b5bac1; line-height: 1.4; }
+.vdo-cine-wheel { width: 30px; height: 30px; margin-bottom: 4px; border: 3px solid rgb(255 255 255 / 18%); border-top-color: #fff; border-radius: 50%; box-sizing: border-box; animation: vdo-turn .9s linear infinite; }
+.vdo-cine-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+.vdo-cine-actions:not(:has(> :not([hidden]))) { display: none; }
+#vdo-cinema .vdo-cine-actions .vdo-button[data-kind="secondary"] { background: rgb(255 255 255 / 16%); color: #fff; }
+@container (max-width: 420px) or (max-height: 230px) {
+    .vdo-cine-notice b { font-size: 13px; }
+    .vdo-cine-notice > span { display: none; }
+    .vdo-cine-wheel { width: 22px; height: 22px; border-width: 2px; }
+    .vdo-cine-pills { top: 4px; right: 4px; }
+    .vdo-cine-pills span { padding: 0 6px; border-radius: 6px; font-size: 10px; line-height: 16px; }
+}
+@container (max-width: 560px) { .vdo-cine-name { display: none; } .vdo-cine-bar { justify-content: flex-end; } }
+@container (max-width: 300px) { .vdo-cine-quality { display: none; } }
+
+/* ---------- player pequeno ---------- */
+/* Fica acima do Discord e abaixo dos menus e janelas dele. */
+#vdo-cinema-corner { position: fixed; z-index: 1001; width: min(var(--vdo-width), calc(100vw - 160px), calc((100vh - 220px) * 16 / 9)); aspect-ratio: 16 / 9; border-radius: 8px; app-region: no-drag; -webkit-app-region: no-drag; }
+#vdo-cinema-corner[data-corner^="t"] { top: 80px; } #vdo-cinema-corner[data-corner^="b"] { bottom: 132px; }
+#vdo-cinema-corner[data-corner$="l"] { left: 80px; } #vdo-cinema-corner[data-corner$="r"] { right: 80px; }
+#vdo-cinema-corner:empty { display: none; }
+#vdo-cinema-corner:has(> [data-place="wait"], > [data-pip="true"]) { opacity: 0; pointer-events: none; }
+#vdo-cinema[data-place="mini"] { width: 100%; height: 100%; border-radius: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / 45%); cursor: grab; animation: vdo-show .15s ease-out; }
+#vdo-cinema[data-place="wait"] { width: 100%; height: 100%; }
+#vdo-cinema-corner[data-moving="true"] #vdo-cinema { cursor: grabbing; }
+#vdo-cinema[data-place="mini"] .vdo-cine-title { display: flex; }
+#vdo-cinema[data-place="mini"] .vdo-cine-bar { padding: 28px 4px 4px; gap: 2px; }
+#vdo-cinema[data-place="mini"]::before { content: ""; position: absolute; inset: 0 0 auto; z-index: 0; height: 48px; background: linear-gradient(rgb(0 0 0 / 75%), transparent); pointer-events: none; opacity: 0; transition: opacity .2s ease-in-out; }
+#vdo-cinema[data-place="mini"] > iframe { z-index: 0; } #vdo-cinema[data-place="mini"] > :not(iframe) { z-index: 1; }
+#vdo-cinema[data-place="mini"]:is(:hover, :focus-within)::before { opacity: 1; }
+#vdo-cinema[data-place="mini"] :is(.vdo-cine-name, .vdo-cine-join) { display: none; }
+#vdo-cinema[data-place="mini"]:not(:hover, :focus-within) .vdo-cine-bar { opacity: 0; transform: translateY(8px); }
+#vdo-cinema[data-place="mini"]:not(:hover, :focus-within) .vdo-cine-title { opacity: 0; transform: translateY(-8px); }
+.vdo-cine-grip { position: absolute; display: none; width: 18px; height: 18px; touch-action: none; }
+#vdo-cinema[data-place="mini"] .vdo-cine-grip { display: block; }
+[data-corner^="t"] .vdo-cine-grip { bottom: 0; } [data-corner^="b"] .vdo-cine-grip { top: 0; }
+[data-corner$="l"] .vdo-cine-grip { right: 0; } [data-corner$="r"] .vdo-cine-grip { left: 0; }
+:is([data-corner="tl"], [data-corner="br"]) .vdo-cine-grip { cursor: nwse-resize; } :is([data-corner="tr"], [data-corner="bl"]) .vdo-cine-grip { cursor: nesw-resize; }
+
+@keyframes vdo-turn { to { rotate: 1turn; } }
+@media (prefers-reduced-motion: reduce) { #vdo-cinema, #vdo-cinema *, .vdo-cine-tray * { animation: none !important; transition: none !important; } }

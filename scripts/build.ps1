@@ -28,11 +28,22 @@ if((Get-Item $bin).VersionInfo.ProductVersion -ne $version){throw 'Metadados inv
 foreach($name in 'patcher.js','renderer.js','preload.js','renderer.css','patcher.js.LEGAL.txt','renderer.js.LEGAL.txt'){
     Copy-Item -LiteralPath "Vencord/dist/$name" -Destination $dest
 }
-Copy-Item audio/vdo-audio.js $dest
+Copy-Item audio/vdo-audio.js,audio/vdo-cinema.js,audio/vdo-viewer.js $dest
 '{}' | Set-Content "$dest/package.json" -Encoding ascii
-Copy-Item LICENSE,SECURITY.md,README.md build/package
+Copy-Item LICENSE,SECURITY.md,README.md,NOTICE.md build/package
 $zip="AltLive-v$version-Windows-x64.zip"
 Compress-Archive build/package/* "build/out/$zip"
 $hash=(Get-FileHash "build/out/$zip").Hash.ToLower()
 "$hash  $zip" | Set-Content build/out/SHA256SUMS.txt -Encoding ascii
 Write-Host "$zip $hash"
+
+node desktop/build.mjs
+if($LASTEXITCODE -ne 0){throw "Falha no instalador nativo"}
+
+foreach($file in 'AltLive-Installer.ps1','AltLive-Installer.bat'){
+    Copy-Item "installer/$file" build/out
+    $sha=(Get-FileHash "build/out/$file").Hash.ToLower()
+    "$sha  $file" | Add-Content build/out/SHA256SUMS.txt -Encoding ascii
+}
+
+& ./tests/installer.ps1

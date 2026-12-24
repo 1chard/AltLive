@@ -1,70 +1,74 @@
-# AltLive 0.0.4
+# AltLive 0.0.5
 
-Plugin de compartilhamento de tela para Vencord no Discord Desktop para Windows. A transmissão usa VDO.Ninja e a descoberta de sessões por canal de voz usa Supabase Realtime.
+Compartilhe uma janela ou a tela inteira e assista às transmissões da sua chamada no Discord Desktop para Windows. O AltLive oferece prévias, áudio opcional, modo cinema e uma janela de vídeo que pode ficar sobre os outros aplicativos.
 
-## Instalação e segurança
+## Instalação
 
-Baixe o ZIP Windows x64 em [Releases](https://github.com/1chard/AltLive/releases/latest). Consulte a [política de segurança](SECURITY.md) para verificar a procedência e conhecer os alertas anteriores. No PowerShell, compare o resultado de `Get-FileHash .\AltLive-v0.0.4-Windows-x64.zip` com SHA256SUMS.txt. Pare se houver divergência ou alerta do antivírus.
+Use o Discord Stable no Windows 11 x64. [Baixe a versão 0.0.5](https://github.com/1chard/AltLive/releases/tag/v0.0.5) e escolha uma das opções abaixo.
 
-1. Use Discord Stable com o Vencord padrão no Windows 11 x64. Encerre o Discord pela bandeja.
-2. Extraia o ZIP e abra `%APPDATA%\Vencord`. Se não encontrar `dist\patcher.js`, confira a instalação antes de continuar.
-3. Guarde a pasta dist atual como backup em local privado. Copie a dist extraída para o lugar dela. A troca substitui a compilação inteira.
-4. Abra o Discord, habilite AltLive nas configurações do Vencord e entre em uma chamada. Selecione a fonte e confira o indicador de áudio. Para desfazer a troca, feche o Discord e restaure o backup.
+| Opção | Arquivo | Quando usar |
+| --- | --- | --- |
+| **Nativa** | `AltLive-v0.0.5-Nativo.exe` | Para instalar diretamente no Discord, com ou sem Vencord |
+| **Plugin do Vencord** | `AltLive-v0.0.5-Windows-x64.zip` | Para usar o AltLive como plugin, substituindo a compilação do Vencord |
 
-### Instalador automático (Windows)
+Confira o SHA-256 do arquivo em `SHA256SUMS.txt` da mesma release. O instalador e o auxiliar de áudio não têm assinatura Authenticode. Se o hash divergir ou o antivírus emitir um alerta, interrompa a instalação. Veja a [política de segurança](SECURITY.md).
 
-Em `installer/` há um instalador que baixa automaticamente a última release do GitHub, valida o `SHA256SUMS.txt`, faz backup da pasta `dist` atual, ativa o plugin e permite restaurar a versão anterior:
+### Versão nativa
 
-- **Direto pelo PowerShell (`irm`):**
+1. Encerre o Discord pelo ícone na bandeja do Windows.
+2. Abra `AltLive-v0.0.5-Nativo.exe` e clique em **Instalar**.
+3. Abra o Discord e procure **Compartilhar tela** acima do seu perfil.
 
-      irm https://raw.githubusercontent.com/1chard/AltLive/main/installer/AltLive-Installer.ps1 | iex
+**Se você usa Vencord**, pode mantê-lo instalado. A integração reconhece o carregador padrão e preserva os temas, as configurações e os demais plugins. Se o plugin AltLive estiver ativo, a versão nativa o pausa em memória para evitar dois painéis.
 
-  Com parâmetros:
+O instalador guarda os arquivos em `%APPDATA%\AltLiveDesktop`. Ele substitui o carregador `app.asar`, mantendo o original do Discord em `_app.asar` e, quando aplicável, o carregador anterior do Vencord em `AltLive-Vencord.original`. A instalação para se encontrar uma modificação desconhecida.
 
-      & ([scriptblock]::Create((irm https://raw.githubusercontent.com/1chard/AltLive/main/installer/AltLive-Installer.ps1))) -Mode Install -Yes
+Para **atualizar, reparar ou desinstalar**, feche o Discord, abra o mesmo instalador e escolha a ação desejada. A desinstalação restaura a inicialização anterior. Uma atualização do Discord pode exigir reparo.
 
-- **Automático:** execute `installer\AltLive-Installer.bat` (baixa e executa o `.ps1` mais recente da branch `main`).
-- **PowerShell:** execute `.\installer\AltLive-Installer.ps1` para abrir o menu interativo, ou use parâmetros:
-  - `-Mode Install` / `-Mode Update` / `-Mode CheckUpdate` / `-Mode Restore` / `-Mode Status`
-  - `-VencordDir "C:\caminho\Vencord"` para apontar outra pasta do Vencord
-  - `-ZipPath ".\AltLive-v0.0.4-Windows-x64.zip"` para instalar de um ZIP local
-  - `-Yes` para confirmar automaticamente
+### Menu do instalador
 
-## Publicação automática
+Baixe `AltLive-Installer.ps1` e `AltLive-Installer.bat` da mesma release para a mesma pasta. Abra o BAT para escolher entre a versão nativa e o plugin. Para usar o PowerShell, abra a pasta do instalador e execute um dos comandos.
 
-O [GitHub Actions](https://github.com/1chard/AltLive/actions/workflows/release.yml) executa a auditoria npm do AltLive, testes, verificação TypeScript e compilação em Windows. O build usa o lockfile do Vencord no commit abaixo. Para reproduzir localmente, use Node 26, pnpm 12.15.0, PowerShell 7, MSVC x64 e Windows SDK. Execute npm ci e npm test, coloque um checkout limpo do commit em Vencord/ e execute `./scripts/build.ps1`.
+| Ação | Comando |
+| --- | --- |
+| Instalar ou atualizar a versão nativa | `.\AltLive-Installer.ps1 -Mode InstallNative` |
+| Desinstalar a versão nativa | `.\AltLive-Installer.ps1 -Mode UninstallNative` |
+| Instalar o plugin do Vencord | `.\AltLive-Installer.ps1 -Mode Install` |
+| Restaurar o Vencord anterior | `.\AltLive-Installer.ps1 -Mode Restore` |
+| Consultar versões instaladas | `.\AltLive-Installer.ps1 -Mode Status` |
 
-Pull requests, main e execuções manuais produzem apenas artefatos de teste. Para lançar uma versão, atualize as versões, aguarde o build da main e envie uma tag vX.Y.Z correspondente ao package.json. Apenas o job de publicação da tag pode gravar releases. Ele verifica o SHA-256 e gera a atestação do ZIP no GitHub antes da publicação.
+Para usar o executável nativo local, acrescente `-NativePath .\AltLive-v0.0.5-Nativo.exe` ao comando de instalação ou desinstalação. Mantenha `SHA256SUMS.txt` ao lado do executável. Para o plugin, use `-ZipPath` com o caminho do ZIP.
 
-## Organização
+### Instalação manual do plugin
 
-- **plugin/** contém o plugin TypeScript e a interface React.
-- **audio/window.cpp** contém o auxiliar de captura de áudio para Windows x64.
-- **audio/vdo-audio.js** contém o script de preload da captura.
-- **supabase/Configurar.sql** prepara um projeto Supabase dedicado. A migração desativa as políticas e a função de entrada antigas. Habilite autenticação anônima.
-- **installer/AltLive-Installer.ps1** e **installer/AltLive-Installer.bat** baixam a última release oficial do GitHub, validam o SHA-256, fazem backup e instalam ou restauram o AltLive no Vencord local.
-- **installer/Instalar.cs** contém o fonte do instalador original para revisão. Ele depende de um recurso de compilação chamado payload, ausente neste repositório.
-- **tests/** contém simulações de presença e interface, além do teste SQL em PGlite.
+Feche o Discord, extraia o ZIP e guarde uma cópia privada de `%APPDATA%\Vencord\dist`. Substitua essa pasta pela `dist` extraída e ative **AltLive** nas configurações do Vencord. Para remover o plugin instalado manualmente, feche o Discord e restaure a pasta salva.
 
-## Desenvolvimento
+## Compartilhar e assistir
 
-A referência externa é o [Vencord no commit 6955774](https://github.com/Vendicated/Vencord/tree/69557744dcd57933f60172bb725d8967eb2b1b9f). No projeto Vencord, o plugin ocupa src/userplugins/altLive e usa @supabase/supabase-js 2.120.1. O auxiliar usa C++17, MSVC e Windows SDK. O preload e o auxiliar são componentes separados do plugin.
+- **Transmitir** — Selecione uma fonte, confira a prévia, a resolução, o áudio e a chamada. Clique em **Transmitir**. Fechar o painel mantém a captura.
+- **Trocar janela** — A troca mantém o link, exige nova confirmação e desliga o áudio. Reative o som se quiser compartilhar o áudio da nova fonte.
+- **Avisar no chat** — Se você ativar essa opção, o AltLive envia um aviso pela sua conta sem incluir o convite e tenta apagá-lo ao encerrar. O selo do perfil fica restrito à chamada.
+- **Assistir** — Clique em **Assistir** ou no selo **AO VIVO**. Use o modo cinema, o miniplayer, o picture-in-picture ou a janela destacada. Nessa janela, use F11 para tela cheia, M para silenciar e as setas para ajustar o volume.
+- **Encerrar** — Clique em **Encerrar** acima do perfil. Entrar, sair ou trocar de chamada também encerra a captura e os players.
 
-Para rodar os testes locais com Node.js e npm na raiz deste repositório, execute
+## Privacidade
 
-    npm ci --ignore-scripts
-    npm test
+O áudio, a mensagem no chat e a exibição no perfil começam desligados. O áudio de um aplicativo pode incluir outras abas. A contagem de espectadores é aproximada. Exibir seu nome ao assistir é opcional.
 
-Os testes usam dados simulados e banco local em memória. Eles não validam uma transmissão real no Discord nem a instalação no Windows.
+A transmissão usa o serviço [VDO.Ninja](https://vdo.ninja). O Supabase Realtime coordena a descoberta na chamada. O AltLive confere a presença local e cifra o convite individualmente, mas a presença não autentica a identidade do Discord. **Quem receber um link direto pode assistir e repassá-lo.** Para interromper o acesso, encerre a transmissão.
 
-## Privacidade e limites
+## Compilação
 
-A configuração contém apenas a URL e a chave publicável do Supabase. Cada instalação inicia uma sessão anônima. A função alt_enter autoriza uma sala de presença por conta para novas conexões, com até 10 entradas por minuto em janela fixa. O cliente renova a autorização de duas horas a cada 45 minutos. A autorização do Realtime pode ficar em cache em conexões existentes.
+Use Node.js 26, pnpm 12.15.0, PowerShell 7, MSVC x64, Windows SDK e o compilador C# do .NET Framework 4. Coloque o [Vencord no commit 6955774](https://github.com/Vendicated/Vencord/tree/69557744dcd57933f60172bb725d8967eb2b1b9f) em `Vencord/` e execute na raiz do repositório
 
-O cliente espera três segundos entre pedidos. Cada transmissor processa até cinco tentativas por ID declarado e 30 no total por minuto, com até oito respostas simultâneas. São limites locais. A cota do banco limita entradas por conta, não todas as mensagens nem novas contas.
+```powershell
+npm ci --ignore-scripts
+npm test
+./scripts/build.ps1
+```
 
-Um cliente modificado pode consultar a presença de um canal conhecido e declarar o ID de um participante. O transmissor verifica a lista local de voz e cifra o convite individualmente com ECDH P-256 e AES-GCM. Isso não autentica a identidade Discord. O pedido expira no cliente em 15 segundos. Quem já recebeu o link pode compartilhá-lo até a transmissão terminar.
+Os pacotes e a lista de hashes ficam em `build/out/`. O [GitHub Actions](https://github.com/1chard/AltLive/actions/workflows/release.yml) publica releases apenas para tags compatíveis com a versão de `package.json`.
 
 ## Licença
 
-GPL-3.0-or-later. Consulte LICENSE.
+[GPL-3.0-or-later](LICENSE) · [Créditos e licenças de terceiros](NOTICE.md)

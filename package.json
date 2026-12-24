@@ -2,10 +2,12 @@
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",
     "@supabase/supabase-js": "^2.120.1",
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "name": "altlive-vencord",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "private": true,
   "scripts": {
     "test": "node tests/mock.cjs && node tests/ui.cjs && node tests/sql.mjs && node tests/privacy.cjs"
